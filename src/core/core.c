@@ -13,6 +13,8 @@
 #include "sol/module/platform.h"
 #include "sol/module/world.h"
 
+void Core_World_Update(SolCore *core, SystemPhase phase, double dt, float alpha);
+
 bool Core_Run(SolCore *core)
 {
     if (!Platform_Update(core))
@@ -31,12 +33,13 @@ bool Core_Run(SolCore *core)
     while (core->accum >= core->step_rate)
     {
         core->accum -= core->step_rate;
+        Core_World_Update(core, SYSTEMPHASE_STEP, dt, 0.0f);
     }
     double alpha = core->accum / core->step_rate;
+    Core_World_Update(core, SYSTEMPHASE_POST, dt, alpha);
 
-    printf("Dt: %f-- Accum: %f-- Alpha: %f.\n", dt, core->accum, alpha);
-    printf("Tick Rate: %f\n", core->tick_rate);
-    printf("Yo");
+    // printf("Dt: %f-- Accum: %f-- Alpha: %f.\n", dt, core->accum, alpha);
+    // printf("Tick Rate: %f\n", core->tick_rate);
     Platform_Sleep(core->tick_rate);
     return true;
 }
@@ -64,5 +67,23 @@ void Core_Deinit(SolCore *core)
 {
     free(core->gfx);
     free(core->window_ref);
-    free(core->worlds);
+    for (int i = 0; i < core->world_count; i++)
+        free(core->worlds[i]);
+}
+
+World *Core_Create_World(SolCore *core)
+{
+    World *world = calloc(1, sizeof(World));
+    core->worlds[core->world_count++] = world;
+    return world;
+}
+
+void Core_World_Update(SolCore *core, SystemPhase phase, double dt, float alpha)
+{
+    for (int i = 0; i < core->world_count; i++)
+    {
+        World *world = core->worlds[i];
+        for (int s = 0; s < world->systems[phase].count; s++)
+            world->systems[phase].update[s](world, dt, alpha);
+    }
 }

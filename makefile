@@ -4,11 +4,11 @@ CFLAGS := -std=c17 -Wall -O2 -MMD -MP -Iinclude -Ideps/wgpu-gnu/include
 LDFLAGS := deps/wgpu-gnu/lib/libwgpu_native.a -lws2_32 -lntdll -lmincore
 
 DIR := build
-SRCS := core.c win_main.c wgpu.c
+SRCS := core.c win_main.c wgpu.c world.c body.c xform.c
 OBJS := $(addprefix $(DIR)/,$(SRCS:.c=.o))
 DEPS := $(OBJS:.o=.d) $(DIR)/game.d
 
-vpath %.c src/core src/platform src/gfx
+vpath %.c src/core src/platform src/gfx src/world src/world/systems
 
 .PHONY: all clean
 
