@@ -1,0 +1,44 @@
+/*
+ * File: platform.h
+ * Author: Josh Massarella
+ * GitHub: https://github.com/Krazay17
+ * Created: 2026-12-06
+ *
+ */
+#pragma once
+#include "sol/types.h"
+
+typedef enum
+{
+    NATIVEKIND_WIN32,
+    NATIVEKIND_LINUX,
+} NativeKind;
+
+typedef struct
+{
+    void *hwnd;
+    void *hInstance;
+} Win32Ref;
+
+typedef struct
+{
+    void *display;
+    unsigned long window;
+} LinuxRef;
+
+typedef struct WindowRef
+{
+    NativeKind kind;
+    union
+    {
+        Win32Ref win32;
+        LinuxRef linux;
+    } as;
+} WindowRef;
+
+int Platform_Init(SolCore *core);
+bool Platform_Update(SolCore *core);
+uint64_t Platform_ClockFreq();
+uint64_t Platform_ClockNow();
+
+void Platform_Sleep(double seconds);
