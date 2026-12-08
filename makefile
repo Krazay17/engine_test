@@ -1,7 +1,7 @@
 CC = gcc
 AR = ar
 CFLAGS := -std=c17 -Wall -O2 -MMD -MP -Iinclude -Ideps/wgpu-gnu/include
-LDFLAGS := deps/wgpu-gnu/lib/libwgpu_native.a -lws2_32 -lntdll -lmincore
+LDFLAGS := deps/wgpu-gnu/lib/libwgpu_native.a -lws2_32 -lntdll -lmincore -lm
 
 DIR := build
 SRCS := core.c win_main.c wgpu.c world.c body.c xform.c

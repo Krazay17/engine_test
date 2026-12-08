@@ -6,7 +6,6 @@
  *
  */
 #include <stdlib.h>
-#include <stdio.h>
 #include "sol/core.h"
 
 #include "sol/module/gfx.h"
@@ -38,8 +37,6 @@ bool Core_Run(SolCore *core)
     double alpha = core->accum / core->step_rate;
     Core_World_Update(core, SYSTEMPHASE_POST, dt, alpha);
 
-    // printf("Dt: %f-- Accum: %f-- Alpha: %f.\n", dt, core->accum, alpha);
-    // printf("Tick Rate: %f\n", core->tick_rate);
     Platform_Sleep(core->tick_rate);
     return true;
 }
