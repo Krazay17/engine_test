@@ -4,7 +4,7 @@
 
 typedef struct
 {
-    Vec3 pos;
+    Vec3 pos, pos_last, pos_draw;
 } ScXform;
 
 typedef struct

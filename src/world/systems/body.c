@@ -9,7 +9,7 @@ void Update_Body(World *world, double dt, float alpha)
         {
             forc(world, i, ScXform, xform)
             {
-                xform->pos = Vec3Add(xform->pos, body->vel);
+                xform->pos = Vec3Add(xform->pos, Vec3Sca(body->vel, dt));
             }
         }
     }

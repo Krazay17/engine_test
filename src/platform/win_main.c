@@ -28,12 +28,15 @@ int Platform_Init(SolCore *core)
 
     HINSTANCE hInstance = GetModuleHandle(NULL);
     const wchar_t CLASS_NAME[] = L"Sample Window Class";
+    HICON icon = LoadIcon(hInstance, L"MAIN_ICON");
+
 
     WNDCLASS wc = {0};
 
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = hInstance;
     wc.lpszClassName = CLASS_NAME;
+    wc.hIcon = icon;
 
     if (!RegisterClass(&wc))
     {

@@ -1,0 +1,9 @@
+{
+    "makefile.launchConfigurations": [
+        {
+            "cwd": "c:\\dev\\c_webgpu\\build\\bin",
+            "binaryPath": "c:\\dev\\c_webgpu\\build\\bin\\game.exe",
+            "binaryArgs": []
+        }
+    ]
+}

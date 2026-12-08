@@ -38,22 +38,23 @@ struct World
 };
 
 #define SYSTEM_LIST(X) \
-    X(Xform)           \
-    X(Body)
+    X(Xform, SYSTEMPHASE_POST)           \
+    X(Body, SYSTEMPHASE_STEP)
 
 typedef enum
 {
-#define SYSTEM_FLAG(T) SYSTEMKIND_##T,
+#define SYSTEM_FLAG(T, ...) SYSTEMKIND_##T,
     SYSTEM_LIST(SYSTEM_FLAG)
 #undef SYSTEM_FLAG
     SYSTEMKIND_COUNT,
 } SystemKind;
 
-#define SYSTEM_UPDATE(T) void Update_##T(World *world, double, float);
+#define SYSTEM_UPDATE(T, ...) void Update_##T(World *world, double, float);
 SYSTEM_LIST(SYSTEM_UPDATE)
 #undef SYSTEM_UPDATE
 
 void World_Sys_Add(World *world, SystemKind kind, SystemPhase phase);
+void World_Sys_AddAll(World *world);
 
 static inline int World_Create_Ent(World *world)
 {

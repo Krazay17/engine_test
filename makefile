@@ -31,8 +31,11 @@ $(DIR)/lib.a: $(OBJS) | $(DIR)
 $(DIR)/game.o: game/game.c | $(DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(DIR)/bin/game.exe: $(DIR)/game.o $(DIR)/lib.a | $(DIR)
-	$(CC) $< $(DIR)/lib.a -o $@ $(LDFLAGS)
+$(DIR)/res.o: assets/res.rc | $(DIR)
+	windres $< -O coff -o $@
+
+$(DIR)/bin/game.exe: $(DIR)/game.o $(DIR)/lib.a $(DIR)/res.o | $(DIR)
+	$(CC) $^ -o $@ $(LDFLAGS)
 
 -include $(DEPS)
 

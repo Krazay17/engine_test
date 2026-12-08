@@ -14,7 +14,7 @@ int main()
     Core_Init(&core, 800, 600, 1.0 / 240.0, 1.0 / 60.0);
 
     World *game = Core_Create_World(&core);
-    World_Sys_Add(game, SYSTEMKIND_Body, SYSTEMPHASE_STEP);
+    World_Sys_AddAll(game);
     int dude = World_Create_Ent(game);
     ScXform *xform = Add_ScXform(game, dude);
     xform->pos = (Vec3){5.0f, 5.0f, 5.0f};

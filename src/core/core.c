@@ -51,7 +51,7 @@ int Core_Init(SolCore *core, int width, int height, double tick_rate, double ste
 
     int result = 0;
     result = Platform_Init(core);
-    // result = Gfx_Init(core);
+    result = Gfx_Init(core);
 
     core->last_ticks = Platform_ClockNow();
     core->tick_rate = tick_rate;
