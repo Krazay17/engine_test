@@ -42,3 +42,6 @@ uint64_t Platform_ClockFreq();
 uint64_t Platform_ClockNow();
 
 void Platform_Sleep(double seconds);
+
+char *Platform_Load_Res(const char *res_name, size_t *out_len);
+char *Platform_Load_File(const char *path, size_t *out_len);

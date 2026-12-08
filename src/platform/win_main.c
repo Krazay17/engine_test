@@ -10,10 +10,6 @@
 #include "sol/core.h"
 #include "sol/module/platform.h"
 
-#ifndef UNICODE
-#define UNICODE
-#endif
-
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
@@ -27,9 +23,8 @@ int Platform_Init(SolCore *core)
     core->window_ref = ref;
 
     HINSTANCE hInstance = GetModuleHandle(NULL);
-    const wchar_t CLASS_NAME[] = L"Sample Window Class";
-    HICON icon = LoadIcon(hInstance, L"MAIN_ICON");
-
+    const char CLASS_NAME[] = "Sample Window Class";
+    HICON icon = LoadIcon(hInstance, "MAIN_ICON");
 
     WNDCLASS wc = {0};
 
@@ -49,7 +44,7 @@ int Platform_Init(SolCore *core)
     HWND hwnd = CreateWindowEx(
         0,                   // Optional window styles.
         CLASS_NAME,          // Window class
-        L"WGPU Test",        // Window text
+        "WGPU Test",         // Window text
         WS_OVERLAPPEDWINDOW, // Window style
 
         // Size and position
@@ -143,4 +138,104 @@ uint64_t Platform_ClockNow(void)
     LARGE_INTEGER count;
     QueryPerformanceCounter(&count);
     return (uint64_t)count.QuadPart;
+}
+
+char *Platform_Load_File(const char *path, size_t *out_len)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f)
+    {
+        fprintf(stderr, "Failed to open shader file: %s\n", path);
+        return NULL;
+    }
+
+    if (fseek(f, 0, SEEK_END) != 0)
+    {
+        fclose(f);
+        return NULL;
+    }
+    long size = ftell(f);
+    if (size < 0)
+    {
+        fclose(f);
+        return NULL;
+    }
+    rewind(f);
+
+    char *buf = malloc((size_t)size + 1);
+    if (!buf)
+    {
+        fclose(f);
+        return NULL;
+    }
+
+    size_t read = fread(buf, 1, (size_t)size, f);
+    fclose(f);
+
+    buf[read] = '\0';
+    if (out_len)
+    {
+        *out_len = read;
+    }
+    return buf;
+}
+
+char *Platform_Load_Res(const char *res_name, size_t *out_len)
+{
+    if (out_len)
+    {
+        *out_len = 0;
+    }
+    if (!res_name)
+    {
+        return NULL;
+    }
+
+    HMODULE mod = GetModuleHandle(NULL);
+    HRSRC res_info = FindResource(mod, res_name, RT_RCDATA);
+    if (!res_info)
+    {
+        fprintf(stderr, "FindResourceA failed for RCDATA '%s' (err=%lu)\n",
+                res_name, GetLastError());
+        
+        return Platform_Load_File(res_name, out_len);
+    }
+
+    DWORD size = SizeofResource(mod, res_info);
+    if (size == 0)
+    {
+        fprintf(stderr, "Empty RCDATA '%s'\n", res_name);
+        return NULL;
+    }
+
+    HGLOBAL res_handle = LoadResource(mod, res_info);
+    if (!res_handle)
+    {
+        fprintf(stderr, "LoadResource failed for RCDATA '%s' (err=%lu)\n",
+                res_name, GetLastError());
+        return NULL;
+    }
+
+    const void *data = LockResource(res_handle);
+    if (!data)
+    {
+        fprintf(stderr, "LockResource failed for RCDATA '%s'\n", res_name);
+        return NULL;
+    }
+
+    /* Copy into a heap buffer with a trailing '\0' so string APIs are safe */
+    char *copy = malloc((size_t)size + 1);
+    if (!copy)
+    {
+        return NULL;
+    }
+
+    memcpy(copy, data, (size_t)size);
+    copy[size] = '\0';
+
+    if (out_len)
+    {
+        *out_len = (size_t)size;
+    }
+    return copy;
 }

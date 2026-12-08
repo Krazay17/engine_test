@@ -1,7 +1,7 @@
 CC = gcc
 AR = ar
 DIR := build
-COMMON_SRCS := core.c wgpu.c world.c body.c xform.c shaders_wgsl.c
+COMMON_SRCS := core.c wgpu.c world.c body.c xform.c
 
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S), Windows_NT)
