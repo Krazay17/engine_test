@@ -10,7 +10,7 @@ typedef struct SolCore
 {
     bool running;
     bool debug;
-    int width, height;
+    u32 width, height;
 
     uint64_t last_ticks;
     double dt;
@@ -25,7 +25,7 @@ typedef struct SolCore
     int world_count;
 } SolCore;
 
-int Core_Init(SolCore *core, int width, int height, double tick_rate, double step_rate);
+int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate);
 void Core_Deinit(SolCore *core);
 bool Core_Run(SolCore *core);
 

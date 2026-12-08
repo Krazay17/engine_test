@@ -12,7 +12,7 @@
 #include "sol/module/platform.h"
 #include "sol/module/world.h"
 
-void Core_World_Update(SolCore *core, SystemPhase phase, double dt, float alpha);
+void Core_Worlds_Update(SolCore *core, SystemPhase phase, double dt, float alpha);
 
 bool Core_Run(SolCore *core)
 {
@@ -32,16 +32,18 @@ bool Core_Run(SolCore *core)
     while (core->accum >= core->step_rate)
     {
         core->accum -= core->step_rate;
-        Core_World_Update(core, SYSTEMPHASE_STEP, dt, 0.0f);
+        Core_Worlds_Update(core, SYSTEMPHASE_STEP, dt, 0.0f);
     }
     double alpha = core->accum / core->step_rate;
-    Core_World_Update(core, SYSTEMPHASE_POST, dt, alpha);
+    Core_Worlds_Update(core, SYSTEMPHASE_POST, dt, alpha);
+
+    Gfx_Update(core->gfx);
 
     Platform_Sleep(core->tick_rate);
     return true;
 }
 
-int Core_Init(SolCore *core, int width, int height, double tick_rate, double step_rate)
+int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate)
 {
     core->width = width;
     core->height = height;
@@ -75,7 +77,7 @@ World *Core_Create_World(SolCore *core)
     return world;
 }
 
-void Core_World_Update(SolCore *core, SystemPhase phase, double dt, float alpha)
+void Core_Worlds_Update(SolCore *core, SystemPhase phase, double dt, float alpha)
 {
     for (int i = 0; i < core->world_count; i++)
     {

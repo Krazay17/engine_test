@@ -53,7 +53,7 @@ int Platform_Init(SolCore *core)
         WS_OVERLAPPEDWINDOW, // Window style
 
         // Size and position
-        CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
+        CW_USEDEFAULT, CW_USEDEFAULT, core->width, core->height,
 
         NULL,      // Parent window
         NULL,      // Menu
