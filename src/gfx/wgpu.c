@@ -150,8 +150,8 @@ int Gfx_Init(SolCore *core)
     WGPUSurfaceDescriptor surface_desc = WGPU_SURFACE_DESCRIPTOR_INIT;
 #ifdef _WIN32
     WGPUSurfaceSourceWindowsHWND windows_surface = WGPU_SURFACE_SOURCE_WINDOWS_HWND_INIT;
-    windows_surface.hwnd = core->window_ref->as.win32.hwnd;
-    windows_surface.hinstance = core->window_ref->as.win32.hInstance;
+    windows_surface.hwnd = core->platform->as.win32.hwnd;
+    windows_surface.hinstance = core->platform->as.win32.hInstance;
     surface_desc.nextInChain = &windows_surface.chain;
 #endif
     ctx->surface = wgpuInstanceCreateSurface(ctx->instance, &surface_desc);

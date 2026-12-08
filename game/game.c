@@ -15,18 +15,21 @@ int main()
 
     World *game = Core_Create_World(&core);
     World_Sys_AddAll(game);
-    int dude = World_Create_Ent(game);
-    ScXform *xform = Add_ScXform(game, dude);
-    xform->pos = (Vec3){5.0f, 5.0f, 5.0f};
-    ScBody *body = Add_ScBody(game, dude);
-    body->vel = (Vec3){1.0f, 1.0f, 1.0f};
-
-    // printf("Dot: %f\n", Vec3Dot((Vec3){0.0f, 1.0f, 0.0f}, Vec3Nrm((Vec3){0.0f, -1.0f, 1.0f})));
-    // printf("Nrm: %f\n", Vec3Nrm((Vec3){24.0f, 12.0f, 19.0f}).x);
+    {
+        int id = World_Create_Ent(game);
+        ScXform *xform = Add_ScXform(game, id);
+        xform->pos = (vec3){5.0f, 5.0f, 5.0f};
+        ScBody *body = Add_ScBody(game, id);
+        body->vel = (vec3){1.0f, 1.0f, 1.0f};
+        ScDebug *debug = Add_ScDebug(game, id);
+        debug->Print = PRINT_POS;
+    }
 
     while (Core_Run(&core))
     {
-        //printf("Ent: %d, X: %f, Y: %f, Z: %f\n", dude, xform->pos.x, xform->pos.y, xform->pos.z);
     }
+
+    Core_Deinit(&core);
+
     return 0;
 }

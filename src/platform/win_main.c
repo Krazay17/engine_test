@@ -17,10 +17,10 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 int Platform_Init(SolCore *core)
 {
-    WindowRef *ref = malloc(sizeof(WindowRef));
+    Platform *ref = malloc(sizeof(Platform));
     if (!ref)
         return 1;
-    core->window_ref = ref;
+    core->platform = ref;
 
     HINSTANCE hInstance = GetModuleHandle(NULL);
     const char CLASS_NAME[] = "Sample Window Class";

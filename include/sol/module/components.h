@@ -4,21 +4,29 @@
 
 typedef struct
 {
-    Vec3 pos, pos_last, pos_draw;
+    vec3 pos, pos_last, pos_draw;
 } ScXform;
 
 typedef struct
 {
-    Vec3 dims;
-    Vec3 vel;
+    vec3 dims;
+    vec3 vel;
     float grav;
     float accel;
     float speed;
 } ScBody;
 
+typedef struct
+{
+    enum
+    {
+        PRINT_POS,
+    } Print;
+} ScDebug;
 
 #define COMPONENT_LIST(X) \
     X(ScXform)            \
+    X(ScDebug)            \
     X(ScBody)
 
 typedef enum

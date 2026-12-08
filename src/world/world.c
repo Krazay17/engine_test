@@ -17,12 +17,9 @@ void World_Sys_AddAll(World *world)
     for (int i = 0; i < SYSTEMPHASE_COUNT; i++)
     {
         System *system = &world->systems[i];
-#define REGISTER_ALL_SYSTEMS(T, P)                               \
-    for (int j = 0; j < SYSTEMKIND_COUNT; j++)                   \
-    {                                                            \
-        if (P == i)                                              \
-            system->update[system->count++] = system_updates[j]; \
-    }
+#define REGISTER_ALL_SYSTEMS(T, P) \
+    if (P == i)                    \
+        system->update[system->count++] = system_updates[SYSTEMKIND_##T];
         SYSTEM_LIST(REGISTER_ALL_SYSTEMS)
 #undef REGISTER_ALL_SYSTEMS
     }
@@ -36,4 +33,9 @@ ScXform *Add_ScXform(World *world, int id)
 ScBody *Add_ScBody(World *world, int id)
 {
     Add_Component(world, id, ScBody, body) return body;
+}
+
+ScDebug *Add_ScDebug(World *world, int id)
+{
+    Add_Component(world, id, ScDebug, debug) return debug;
 }

@@ -37,9 +37,10 @@ struct World
     void *components[COMPONENT_COUNT];
 };
 
-#define SYSTEM_LIST(X) \
-    X(Xform, SYSTEMPHASE_POST)           \
-    X(Body, SYSTEMPHASE_STEP)
+#define SYSTEM_LIST(X)         \
+    X(Xform, SYSTEMPHASE_POST) \
+    X(Body, SYSTEMPHASE_STEP)  \
+    X(Debug, SYSTEMPHASE_POST)
 
 typedef enum
 {
@@ -111,6 +112,6 @@ COMPONENT_LIST(SPARSE_SETS)
     set->sparse[ID] = idx;                                                \
     T *C = &set->data[idx];
 
-#define World_Get_Set(W, T) ((SparseSet_##T*)W->components[HAS_##T])
+#define World_Get_Set(W, T) ((SparseSet_##T *)W->components[HAS_##T])
 #define World_Get_Comp(W, ID, T) (&World_Get_Set(W, T)->data[World_Get_Set(W, T)->sparse[ID]])
 #define forc(W, ID, T, AS) for (T *AS = World_Get_Comp(W, ID, T); AS != NULL; AS = NULL)

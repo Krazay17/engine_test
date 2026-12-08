@@ -1,2 +1,2 @@
-MAIN_ICON ICON "assets/SolEngine.ico"
-tri_test.wgsl RCDATA "assets/tri_test.wgsl"
+MAIN_ICON ICON "assets/images/SolEngine.ico"
+tri_test.wgsl RCDATA "assets/shaders/tri_test.wgsl"

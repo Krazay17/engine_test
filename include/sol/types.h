@@ -10,5 +10,6 @@ typedef uint64_t u64;
 
 typedef struct SolCore SolCore;
 typedef struct Gfx Gfx;
-typedef struct WindowRef WindowRef;
+typedef struct Platform Platform;
+typedef struct User User;
 typedef struct World World;

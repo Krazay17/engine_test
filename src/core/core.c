@@ -11,8 +11,37 @@
 #include "sol/module/gfx.h"
 #include "sol/module/platform.h"
 #include "sol/module/world.h"
+#include "sol/module/user.h"
 
-void Core_Worlds_Update(SolCore *core, SystemPhase phase, double dt, float alpha);
+int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate)
+{
+    core->width = width;
+    core->height = height;
+
+    int result = 0;
+    result = Platform_Init(core);
+    result = Gfx_Init(core);
+    result = User_Init(core);
+
+    core->last_ticks = Platform_ClockNow();
+    core->tick_rate = tick_rate;
+    core->step_rate = step_rate;
+    core->accum = step_rate;
+    core->dt = tick_rate;
+    core->running = true;
+
+    return result;
+}
+
+static void Core_Worlds_Update(SolCore *core, SystemPhase phase, double dt, float alpha)
+{
+    for (int i = 0; i < core->world_count; i++)
+    {
+        World *world = core->worlds[i];
+        for (int s = 0; s < world->systems[phase].count; s++)
+            world->systems[phase].update[s](world, dt, alpha);
+    }
+}
 
 bool Core_Run(SolCore *core)
 {
@@ -43,29 +72,10 @@ bool Core_Run(SolCore *core)
     return true;
 }
 
-int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate)
-{
-    core->width = width;
-    core->height = height;
-
-    int result = 0;
-    result = Platform_Init(core);
-    result = Gfx_Init(core);
-
-    core->last_ticks = Platform_ClockNow();
-    core->tick_rate = tick_rate;
-    core->step_rate = step_rate;
-    core->accum = step_rate;
-    core->dt = tick_rate;
-    core->running = true;
-
-    return result;
-}
-
 void Core_Deinit(SolCore *core)
 {
     free(core->gfx);
-    free(core->window_ref);
+    free(core->platform);
     for (int i = 0; i < core->world_count; i++)
         free(core->worlds[i]);
 }
@@ -75,14 +85,4 @@ World *Core_Create_World(SolCore *core)
     World *world = calloc(1, sizeof(World));
     core->worlds[core->world_count++] = world;
     return world;
-}
-
-void Core_Worlds_Update(SolCore *core, SystemPhase phase, double dt, float alpha)
-{
-    for (int i = 0; i < core->world_count; i++)
-    {
-        World *world = core->worlds[i];
-        for (int s = 0; s < world->systems[phase].count; s++)
-            world->systems[phase].update[s](world, dt, alpha);
-    }
 }

@@ -26,7 +26,7 @@ typedef struct
     unsigned long window;
 } LinuxRef;
 
-typedef struct WindowRef
+typedef struct Platform
 {
     NativeKind kind;
     union
@@ -34,7 +34,7 @@ typedef struct WindowRef
         Win32Ref win32;
         LinuxRef linux;
     } as;
-} WindowRef;
+} Platform;
 
 int Platform_Init(SolCore *core);
 bool Platform_Update(SolCore *core);

@@ -4,7 +4,7 @@
 #define MAX_WORLDS 4
 
 typedef struct Gfx Gfx;
-typedef struct WindowRef WindowRef;
+typedef struct Platform Platform;
 typedef struct World World;
 typedef struct SolCore
 {
@@ -19,7 +19,8 @@ typedef struct SolCore
     double step_rate;
 
     Gfx *gfx;
-    WindowRef *window_ref;
+    Platform *platform;
+    User *user;
 
     World *worlds[MAX_WORLDS];
     int world_count;

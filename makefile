@@ -1,28 +1,37 @@
 CC = gcc
 AR = ar
 DIR := build
-COMMON_SRCS := core.c wgpu.c world.c body.c xform.c
+CFLAGS := -std=c17 -Wall -g -O0 -MMD -MP -Isrc -Iinclude 
+SRCS := core.c user.c world.c wgpu.c body.c xform.c debug.c
+GAME := game/game.c
 
+# find platform with shell command, add platform dependencies to vars
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S), Windows_NT)
-    CFLAGS := -std=c17 -Wall -g -O0 -MMD -MP -Isrc -Iinclude -Ideps/wgpu-gnu/include
+    CFLAGS += -Ideps/wgpu-gnu/include
+    SRCS += win_main.c
     LDFLAGS := deps/wgpu-gnu/lib/libwgpu_native.a -lws2_32 -lntdll -lmincore -lm
-    SRCS := $(COMMON_SRCS) win_main.c
 	EXT := .exe
+	RES := assets/res.rc
 	EXTRA_OBJ := $(DIR)/res.o
 else
-    CFLAGS := -std=c17 -Wall -O2 -MMD -MP -Isrc -Iinclude -Ideps/wgpu-linux/include
+    CFLAGS += -Ideps/wgpu-linux/include
+    SRCS += lin_main.c
+
     LDFLAGS := deps/wgpu-linux/lib/libwgpu_native.a -lm
-    SRCS := $(COMMON_SRCS) lin_main.c
 	EXT :=
 	EXTRA_OBJ :=
 endif
 
+# iterate SRCS change .c to .o and add build dir prefix to list every obj file
 OBJS := $(addprefix $(DIR)/,$(SRCS:.c=.o))
+# iterate OBJS and change every .o to .d to list every dependency file
 DEPS := $(OBJS:.o=.d) $(DIR)/game.d
 
-vpath %.c src/core src/platform src/gfx src/world src/world/systems
+# when looking for a .c file, try using these paths if not found immediately
+vpath %.c src/core src/platform src/user src/world src/world/systems src/gfx
 
+# don't look for file changes in these build steps
 .PHONY: all clean
 
 all: lib game
@@ -41,11 +50,11 @@ $(DIR)/%.o: %.c | $(DIR)
 $(DIR)/lib.a: $(OBJS) | $(DIR)
 	$(AR) rcs $@ $(OBJS)
 
-$(DIR)/game.o: game/game.c | $(DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(DIR)/res.o: assets/res.rc | $(DIR)
+$(DIR)/res.o: $(RES) | $(DIR)
 	windres $< -O coff -o $@
+
+$(DIR)/game.o: $(GAME) | $(DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(DIR)/bin/game$(EXT): $(DIR)/game.o $(DIR)/lib.a $(EXTRA_OBJ) | $(DIR)
 	$(CC) $^ -o $@ $(LDFLAGS)
