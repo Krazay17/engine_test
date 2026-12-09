@@ -15,12 +15,14 @@
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-int Platform_Init(SolCore *core)
+int Platform_Init(SolCore *core, u32 width, u32 height)
 {
     Platform *ref = malloc(sizeof(Platform));
     if (!ref)
         return 1;
     core->platform = ref;
+    core->platform->width = width;
+    core->platform->height = height;
 
     HINSTANCE hInstance = GetModuleHandle(NULL);
     const char CLASS_NAME[] = "Sample Window Class";
@@ -48,7 +50,7 @@ int Platform_Init(SolCore *core)
         WS_OVERLAPPEDWINDOW, // Window style
 
         // Size and position
-        CW_USEDEFAULT, CW_USEDEFAULT, core->width, core->height,
+        CW_USEDEFAULT, CW_USEDEFAULT, width, height,
 
         NULL,      // Parent window
         NULL,      // Menu
@@ -69,6 +71,11 @@ int Platform_Init(SolCore *core)
     ref->as.win32.hwnd = hwnd;
 
     return 0;
+}
+
+void Platform_Deinit(Platform *platform)
+{
+    free(platform);
 }
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
@@ -197,7 +204,7 @@ char *Platform_Load_Res(const char *res_name, size_t *out_len)
     {
         fprintf(stderr, "FindResourceA failed for RCDATA '%s' (err=%lu)\n",
                 res_name, GetLastError());
-        
+
         return Platform_Load_File(res_name, out_len);
     }
 

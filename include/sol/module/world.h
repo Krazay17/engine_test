@@ -32,9 +32,12 @@ struct World
 {
     int tickCount;
     System systems[SYSTEMPHASE_COUNT];
+    u32 system_reg[SYSTEMPHASE_COUNT];
 
     bool ents_active[MAX_ENTS];
     void *components[COMPONENT_COUNT];
+    // void *sim_components[];
+    // void *gfx_components[];
 };
 
 #define SYSTEM_LIST(X)         \
@@ -54,8 +57,11 @@ typedef enum
 SYSTEM_LIST(SYSTEM_UPDATE)
 #undef SYSTEM_UPDATE
 
+int World_Init(World *world);
+void World_Deinit(World *world);
 void World_Sys_Add(World *world, SystemKind kind, SystemPhase phase);
 void World_Sys_AddAll(World *world);
+void World_Update(World *world, SystemPhase phase, double dt, float alpha);
 
 static inline int World_Create_Ent(World *world)
 {

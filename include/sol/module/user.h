@@ -12,10 +12,14 @@
 
 typedef struct User
 {
-    u32 local_user_count;
+    int view_world;
+    int view_ent;
     vec2 cursor_pos;
 } User;
 
 int User_Init(SolCore *core);
-void User_Deinit(SolCore *core);
+void User_Deinit(User *self);
 void User_Update(SolCore *core);
+void User_Render(SolCore *core, float alpha);
+
+World *User_GetWorld(SolCore *core);

@@ -1,3 +1,10 @@
+/*
+ * File: core.h
+ * Author: Josh Massarella
+ * GitHub: https://github.com/Krazay17
+ * Created: 2026-12-09
+ * 
+ */
 #pragma once
 #include "sol/types.h"
 
@@ -10,7 +17,6 @@ typedef struct SolCore
 {
     bool running;
     bool debug;
-    u32 width, height;
 
     uint64_t last_ticks;
     double dt;
@@ -31,3 +37,4 @@ void Core_Deinit(SolCore *core);
 bool Core_Run(SolCore *core);
 
 World *Core_Create_World(SolCore *core);
+World *Core_World_Get(SolCore *core, u32 idx);

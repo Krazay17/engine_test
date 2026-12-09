@@ -34,9 +34,12 @@ typedef struct Platform
         Win32Ref win32;
         LinuxRef linux;
     } as;
+    u32 width;
+    u32 height;
 } Platform;
 
-int Platform_Init(SolCore *core);
+int Platform_Init(SolCore *core, u32 width, u32 height);
+void Platform_Deinit(Platform *platform);
 bool Platform_Update(SolCore *core);
 uint64_t Platform_ClockFreq();
 uint64_t Platform_ClockNow();

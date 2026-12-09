@@ -1,20 +1,45 @@
 #include <stdio.h>
+#include <assert.h>
 #include "webgpu/webgpu.h"
 #include "webgpu/wgpu.h"
 
 #include "sol/core.h"
 #include "sol/module/gfx.h"
 #include "sol/module/platform.h"
+#include "sol/math.h"
+
+enum
+{
+    BINDGROUP_ORTHO,
+    BINDGROUP_COUNT,
+};
+typedef struct
+{
+    WGPUBindGroup group;
+    WGPUBindGroupLayout layout;
+    WGPUBuffer buffer;
+} BindGroups;
 
 typedef struct GfxCtx
 {
+    bool inited;
     WGPUInstance instance;
     WGPUAdapter adapter;
     WGPUDevice device;
     WGPUSurface surface;
-    WGPUTextureFormat surface_format;
-    WGPURenderPipeline pipelines[PIPELINEKIND_COUNT];
-    bool inited;
+    WGPUSurfaceConfiguration surface_cfg;
+
+    WGPUTexture frame_texture;
+    WGPUTextureView frame_view;
+
+    WGPUCommandEncoder encoder;
+    WGPURenderPassEncoder pass;
+    WGPUQueue queue;
+
+    BindGroups bind_groups[BINDGROUP_COUNT];
+
+    WGPURenderPipeline pipelines[PIPE_COUNT];
+    WGPUBuffer rect_buffer;
 } GfxCtx;
 
 void printStringView(WGPUStringView view)
@@ -34,6 +59,50 @@ void printStringView(WGPUStringView view)
     }
 }
 
+static void Create_Buffers(GfxCtx *ctx)
+{
+    printf("Creating Buffers\n");
+    // 1. Uniform Buffer (Matrix)
+    {
+        WGPUBufferDescriptor desc = WGPU_BUFFER_DESCRIPTOR_INIT;
+        desc.size = sizeof(mat4);
+        desc.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
+        ctx->bind_groups[BINDGROUP_ORTHO].buffer = wgpuDeviceCreateBuffer(ctx->device, &desc);
+        WGPUBindGroupLayoutEntry layout_entry = {0};
+        layout_entry.binding = 0;
+        layout_entry.visibility = WGPUShaderStage_Vertex;
+        layout_entry.buffer.type = WGPUBufferBindingType_Uniform;
+        layout_entry.buffer.minBindingSize = sizeof(mat4);
+
+        WGPUBindGroupLayoutDescriptor layout_desc = {
+            .entryCount = 1,
+            .entries = &layout_entry,
+        };
+        ctx->bind_groups[BINDGROUP_ORTHO].layout = wgpuDeviceCreateBindGroupLayout(ctx->device, &layout_desc);
+
+        WGPUBindGroupEntry bg_entry = {0};
+        bg_entry.binding = 0;
+        bg_entry.buffer = ctx->bind_groups[BINDGROUP_ORTHO].buffer;
+        bg_entry.offset = 0;
+        bg_entry.size = sizeof(mat4);
+
+        WGPUBindGroupDescriptor bg_desc = {
+            .layout = ctx->bind_groups[BINDGROUP_ORTHO].layout,
+            .entryCount = 1,
+            .entries = &bg_entry,
+            .label = (WGPUStringView){"Ortho", WGPU_STRLEN},
+        };
+        ctx->bind_groups[BINDGROUP_ORTHO].group = wgpuDeviceCreateBindGroup(ctx->device, &bg_desc);
+    }
+
+    {
+        WGPUBufferDescriptor desc = WGPU_BUFFER_DESCRIPTOR_INIT;
+        desc.size = sizeof(GfxRect) * MAX_RECTS;
+        desc.usage = WGPUBufferUsage_Vertex | WGPUBufferUsage_CopyDst;
+        ctx->rect_buffer = wgpuDeviceCreateBuffer(ctx->device, &desc);
+    }
+}
+
 static WGPURenderPipeline Build_TriTest(GfxCtx *ctx)
 {
     size_t str_len = 0;
@@ -50,7 +119,7 @@ static WGPURenderPipeline Build_TriTest(GfxCtx *ctx)
 
     WGPUColorTargetState color_target = {
         .nextInChain = NULL,
-        .format = ctx->surface_format,
+        .format = ctx->surface_cfg.format,
         .blend = NULL,
         .writeMask = WGPUColorWriteMask_All,
     };
@@ -81,9 +150,104 @@ static WGPURenderPipeline Build_TriTest(GfxCtx *ctx)
     return pipeline;
 }
 
+static WGPURenderPipeline Build_Rect(GfxCtx *ctx)
+{
+    size_t str_len = 0;
+    char *wgsl_code = Platform_Load_Res("square.wgsl", &str_len);
+    if (!wgsl_code)
+        return NULL;
+
+    WGPUShaderSourceWGSL wgsl_src = WGPU_SHADER_SOURCE_WGSL_INIT;
+    wgsl_src.code = (WGPUStringView){wgsl_code, str_len};
+
+    WGPUShaderModuleDescriptor sm_desc = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
+    sm_desc.nextInChain = &wgsl_src.chain;
+    WGPUShaderModule shader = wgpuDeviceCreateShaderModule(ctx->device, &sm_desc);
+
+    WGPUVertexAttribute rect_attrs[2] = {0};
+    rect_attrs[0].format = WGPUVertexFormat_Float32x4;
+    rect_attrs[0].offset = 0;
+    rect_attrs[0].shaderLocation = 0;
+    rect_attrs[1].format = WGPUVertexFormat_Float32x4;
+    rect_attrs[1].offset = offsetof(GfxRect, color);
+    rect_attrs[1].shaderLocation = 1;
+
+    WGPUVertexBufferLayout layouts[1] = {0};
+    layouts[0].stepMode = WGPUVertexStepMode_Instance;
+    layouts[0].arrayStride = sizeof(GfxRect);
+    layouts[0].attributeCount = 2;
+    layouts[0].attributes = rect_attrs;
+
+    WGPUFragmentState frag_state = {
+        .module = shader,
+        .entryPoint = (WGPUStringView){"fs_main", WGPU_STRLEN},
+        .constantCount = 0,
+        .targetCount = 1,
+        .targets = &(WGPUColorTargetState){
+            .format = ctx->surface_cfg.format,
+            .writeMask = WGPUColorWriteMask_All}};
+
+    WGPUPipelineLayoutDescriptor pipe_layout_desc = {
+        .bindGroupLayoutCount = 1,
+        .bindGroupLayouts = &ctx->bind_groups[BINDGROUP_ORTHO].layout,
+    };
+    WGPUPipelineLayout pipe_layout = wgpuDeviceCreatePipelineLayout(ctx->device, &pipe_layout_desc);
+
+    WGPURenderPipelineDescriptor pipe_desc = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
+    pipe_desc.vertex.bufferCount = 1;
+    pipe_desc.vertex.buffers = layouts;
+    pipe_desc.vertex.module = shader;
+    pipe_desc.vertex.entryPoint = (WGPUStringView){"vs_main", WGPU_STRLEN};
+    pipe_desc.primitive = (WGPUPrimitiveState){
+        .topology = WGPUPrimitiveTopology_TriangleList,
+        .frontFace = WGPUFrontFace_CCW,
+        .cullMode = WGPUCullMode_None};
+    pipe_desc.fragment = &frag_state;
+    pipe_desc.multisample.count = 1;
+    pipe_desc.multisample.mask = 0xFFFFFFFF;
+    pipe_desc.layout = pipe_layout;
+
+    WGPURenderPipeline pipeline = wgpuDeviceCreateRenderPipeline(ctx->device, &pipe_desc);
+    wgpuPipelineLayoutRelease(pipe_layout);
+    wgpuShaderModuleRelease(shader); // safe to release once pipeline is created
+
+    return pipeline;
+}
+
 void Build_Pipelines(GfxCtx *ctx)
 {
-    ctx->pipelines[PIPELINEKIND_TRITEST] = Build_TriTest(ctx);
+    ctx->pipelines[PIPE_TRITEST] = Build_TriTest(ctx);
+    ctx->pipelines[PIPE_RECT] = Build_Rect(ctx);
+}
+
+static void Config_Surface(GfxCtx *ctx, Platform *platform)
+{
+    WGPUSurfaceDescriptor surface_desc = WGPU_SURFACE_DESCRIPTOR_INIT;
+#ifdef _WIN32
+    WGPUSurfaceSourceWindowsHWND windows_surface = WGPU_SURFACE_SOURCE_WINDOWS_HWND_INIT;
+    windows_surface.hwnd = platform->as.win32.hwnd;
+    windows_surface.hinstance = platform->as.win32.hInstance;
+    surface_desc.nextInChain = &windows_surface.chain;
+#endif
+    ctx->surface = wgpuInstanceCreateSurface(ctx->instance, &surface_desc);
+    if (!ctx->surface)
+    {
+        printf("No wgpu surface!\n");
+        return;
+    }
+
+    WGPUSurfaceConfiguration surface_cfg = {
+        .device = ctx->device,
+        .format = WGPUTextureFormat_RGBA8Unorm,
+        .usage = WGPUTextureUsage_RenderAttachment,
+        .width = platform->width,
+        .height = platform->height,
+        .alphaMode = WGPUCompositeAlphaMode_Auto,
+        .presentMode = WGPUPresentMode_Fifo,
+    };
+    ctx->surface_cfg = surface_cfg;
+
+    wgpuSurfaceConfigure(ctx->surface, &ctx->surface_cfg);
 }
 
 static void device_callback(WGPURequestDeviceStatus status, WGPUDevice device, WGPUStringView message, WGPU_NULLABLE void *userdata1, WGPU_NULLABLE void *userdata2)
@@ -96,7 +260,19 @@ static void device_callback(WGPURequestDeviceStatus status, WGPUDevice device, W
     printf("device found");
     printStringView(message);
     GfxCtx *ctx = (GfxCtx *)userdata1;
+    Platform *platform = (Platform *)userdata2;
+    if (!ctx || !platform)
+    {
+        printf("device_callback, no ctx");
+        return;
+    }
     ctx->device = device;
+    ctx->queue = wgpuDeviceGetQueue(device);
+
+    Config_Surface(ctx, platform);
+    Create_Buffers(ctx);
+    Build_Pipelines(ctx);
+
     ctx->inited = true;
 }
 
@@ -110,12 +286,18 @@ static void adapter_callback(WGPURequestAdapterStatus status, WGPUAdapter adapte
     printf("adapter found");
     printStringView(message);
     GfxCtx *ctx = (GfxCtx *)userdata1;
+    if (!ctx)
+    {
+        printf("adapter_callback, no ctx");
+        return;
+    }
     ctx->adapter = adapter;
 
     WGPURequestDeviceCallbackInfo device_callback_info = {
         .mode = WGPUCallbackMode_WaitAnyOnly,
         .callback = device_callback,
         .userdata1 = userdata1,
+        .userdata2 = userdata2,
     };
     WGPUDeviceDescriptor device_desc = WGPU_DEVICE_DESCRIPTOR_INIT;
     wgpuAdapterRequestDevice(adapter, &device_desc, device_callback_info);
@@ -123,14 +305,16 @@ static void adapter_callback(WGPURequestAdapterStatus status, WGPUAdapter adapte
 
 int Gfx_Init(SolCore *core)
 {
-    Gfx *gfx = malloc(sizeof(Gfx));
+    Gfx *gfx = calloc(1, sizeof(Gfx));
     if (!gfx)
         return 1;
     core->gfx = gfx;
-    GfxCtx *ctx = malloc(sizeof(GfxCtx));
+    GfxCtx *ctx = calloc(1, sizeof(GfxCtx));
     if (!ctx)
         return 2;
     gfx->ctx = ctx;
+
+    mat4ortho(gfx->ortho, 0.0f, core->platform->width, core->platform->height, 0, -1.0f, 1.0f);
 
     ctx->instance = wgpuCreateInstance(&WGPU_INSTANCE_DESCRIPTOR_INIT);
     if (!ctx->instance)
@@ -144,37 +328,9 @@ int Gfx_Init(SolCore *core)
         .mode = WGPUCallbackMode_WaitAnyOnly,
         .callback = adapter_callback,
         .userdata1 = ctx,
+        .userdata2 = core->platform,
     };
     wgpuInstanceRequestAdapter(ctx->instance, NULL, adaper_callback_info);
-
-    WGPUSurfaceDescriptor surface_desc = WGPU_SURFACE_DESCRIPTOR_INIT;
-#ifdef _WIN32
-    WGPUSurfaceSourceWindowsHWND windows_surface = WGPU_SURFACE_SOURCE_WINDOWS_HWND_INIT;
-    windows_surface.hwnd = core->platform->as.win32.hwnd;
-    windows_surface.hinstance = core->platform->as.win32.hInstance;
-    surface_desc.nextInChain = &windows_surface.chain;
-#endif
-    ctx->surface = wgpuInstanceCreateSurface(ctx->instance, &surface_desc);
-    if (!ctx->surface)
-    {
-        printf("No wgpu surface!\n");
-        return 1;
-    }
-
-    ctx->surface_format = WGPUTextureFormat_RGBA8Unorm;
-    WGPUSurfaceConfiguration surface_cfg = {
-        .device = ctx->device,
-        .format = ctx->surface_format,
-        .usage = WGPUTextureUsage_RenderAttachment,
-        .width = core->width,
-        .height = core->height,
-        .alphaMode = WGPUCompositeAlphaMode_Auto,
-        .presentMode = WGPUPresentMode_Fifo,
-    };
-
-    wgpuSurfaceConfigure(ctx->surface, &surface_cfg);
-
-    Build_Pipelines(ctx);
 
     return 0;
 }
@@ -187,15 +343,27 @@ void Gfx_Deinit(Gfx *gfx)
     free(gfx);
 }
 
-void Gfx_Update(Gfx *gfx)
+void Gfx_Resize(GfxCtx *ctx, u32 width, u32 height)
+{
+    if ((ctx->surface_cfg.width != width || ctx->surface_cfg.height != height) && (width > 0 && height > 0))
+    {
+        ctx->surface_cfg.width = width;
+        ctx->surface_cfg.height = height;
+        wgpuSurfaceConfigure(ctx->surface, &ctx->surface_cfg);
+    }
+}
+
+void Gfx_Start(Gfx *gfx)
 {
     GfxCtx *ctx = gfx->ctx;
     wgpuInstanceProcessEvents(ctx->instance);
 
-    if (!ctx->inited)
+    if (!ctx->inited || gfx->started)
         return;
 
-    WGPUSurfaceTexture surf_tex = {0};
+    wgpuQueueWriteBuffer(ctx->queue, ctx->bind_groups[BINDGROUP_ORTHO].buffer, 0, gfx->ortho, sizeof(gfx->ortho));
+
+    WGPUSurfaceTexture surf_tex = WGPU_SURFACE_TEXTURE_INIT;
     wgpuSurfaceGetCurrentTexture(ctx->surface, &surf_tex);
     if (surf_tex.status != WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal &&
         surf_tex.status != WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal)
@@ -203,46 +371,69 @@ void Gfx_Update(Gfx *gfx)
         return;
     }
 
-    WGPUTextureViewDescriptor view_desc = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-    WGPUTextureView view = wgpuTextureCreateView(surf_tex.texture, &view_desc);
+    ctx->frame_texture = surf_tex.texture;
+    ctx->frame_view = wgpuTextureCreateView(ctx->frame_texture, NULL);
 
     WGPURenderPassColorAttachment color_att = {
-        .nextInChain = NULL,
-        .view = view,
+        .view = ctx->frame_view,
         .depthSlice = WGPU_DEPTH_SLICE_UNDEFINED,
-        .resolveTarget = NULL,
         .loadOp = WGPULoadOp_Clear,
         .storeOp = WGPUStoreOp_Store,
-        .clearValue = {.r = 0.08, .g = 0.09, .b = 0.12, .a = 1.0},
+        .clearValue = {0.08, 0.09, 0.12, 1.0},
     };
 
     WGPURenderPassDescriptor pass_desc = {
-        .nextInChain = NULL,
-        .label = (WGPUStringView){.data = "triangle_pass", .length = WGPU_STRLEN},
         .colorAttachmentCount = 1,
         .colorAttachments = &color_att,
-        .depthStencilAttachment = NULL,
     };
 
     WGPUCommandEncoderDescriptor enc_desc = WGPU_COMMAND_ENCODER_DESCRIPTOR_INIT;
-    WGPUCommandEncoder enc = wgpuDeviceCreateCommandEncoder(ctx->device, &enc_desc);
-    WGPURenderPassEncoder pass = wgpuCommandEncoderBeginRenderPass(enc, &pass_desc);
+    ctx->encoder = wgpuDeviceCreateCommandEncoder(ctx->device, &enc_desc);
+    ctx->pass = wgpuCommandEncoderBeginRenderPass(ctx->encoder, &pass_desc);
 
-    wgpuRenderPassEncoderSetPipeline(pass, ctx->pipelines[PIPELINEKIND_TRITEST]);
-    wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
-    wgpuRenderPassEncoderEnd(pass);
-    wgpuRenderPassEncoderRelease(pass);
+    gfx->started = true;
+}
+
+void Gfx_End(Gfx *gfx)
+{
+    GfxCtx *ctx = gfx->ctx;
+    if (!gfx->started)
+        return;
+    wgpuRenderPassEncoderEnd(ctx->pass);
+    wgpuRenderPassEncoderRelease(ctx->pass);
+    ctx->pass = NULL;
 
     WGPUCommandBufferDescriptor cmd_desc = WGPU_COMMAND_BUFFER_DESCRIPTOR_INIT;
-    WGPUCommandBuffer cmd = wgpuCommandEncoderFinish(enc, &cmd_desc);
-    wgpuCommandEncoderRelease(enc);
+    WGPUCommandBuffer cmd = wgpuCommandEncoderFinish(ctx->encoder, &cmd_desc);
+    wgpuCommandEncoderRelease(ctx->encoder);
+    ctx->encoder = NULL;
 
-    WGPUQueue queue = wgpuDeviceGetQueue(ctx->device);
-    wgpuQueueSubmit(queue, 1, &cmd);
+    wgpuQueueSubmit(ctx->queue, 1, &cmd);
     wgpuCommandBufferRelease(cmd);
-    wgpuQueueRelease(queue);
 
+#ifndef __EMSCRIPTEN__
     wgpuSurfacePresent(ctx->surface);
-    wgpuTextureViewRelease(view);
-    wgpuTextureRelease(surf_tex.texture);
+#endif
+
+    wgpuTextureViewRelease(ctx->frame_view);
+    ctx->frame_view = NULL;
+    wgpuTextureRelease(ctx->frame_texture);
+    ctx->frame_texture = NULL;
+
+    gfx->started = false;
+}
+
+void Gfx_Draw_Rectangle(GfxCtx *ctx, const GfxRect *rects, u32 count)
+{
+    if (!ctx->inited || !rects || count == 0)
+        return;
+
+    if (count > MAX_RECTS)
+        count = MAX_RECTS;
+
+    wgpuQueueWriteBuffer(ctx->queue, ctx->rect_buffer, 0, rects, sizeof(GfxRect) * count);
+    wgpuRenderPassEncoderSetPipeline(ctx->pass, ctx->pipelines[PIPE_RECT]);
+    wgpuRenderPassEncoderSetBindGroup(ctx->pass, 0, ctx->bind_groups[BINDGROUP_ORTHO].group, 0, NULL);
+    wgpuRenderPassEncoderSetVertexBuffer(ctx->pass, 0, ctx->rect_buffer, 0, WGPU_WHOLE_SIZE);
+    wgpuRenderPassEncoderDraw(ctx->pass, 6, count, 0, 0);
 }

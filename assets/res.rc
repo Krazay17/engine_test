@@ -1,2 +1,3 @@
 MAIN_ICON ICON "assets/images/SolEngine.ico"
 tri_test.wgsl RCDATA "assets/shaders/tri_test.wgsl"
+square.wgsl RCDATA "assets/shaders/square.wgsl"

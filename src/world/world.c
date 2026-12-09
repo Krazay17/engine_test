@@ -1,4 +1,21 @@
+/*
+ * File: world.c
+ * Author: Josh Massarella
+ * GitHub: https://github.com/Krazay17
+ * Created: 2026-12-09
+ * 
+ */
 #include "sol/module/world.h"
+
+int World_Init(World *world)
+{
+    return 0;
+}
+
+void World_Deinit(World *world)
+{
+    free(world);
+}
 
 SystemUpdate system_updates[SYSTEMKIND_COUNT] = {
 #define UPDATE_LIST(T, ...) [SYSTEMKIND_##T] = Update_##T,
@@ -23,6 +40,12 @@ void World_Sys_AddAll(World *world)
         SYSTEM_LIST(REGISTER_ALL_SYSTEMS)
 #undef REGISTER_ALL_SYSTEMS
     }
+}
+
+void World_Update(World *world, SystemPhase phase, double dt, float alpha)
+{
+    for (int s = 0; s < world->systems[phase].count; s++)
+        world->systems[phase].update[s](world, dt, alpha);
 }
 
 ScXform *Add_ScXform(World *world, int id)

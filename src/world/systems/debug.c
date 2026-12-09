@@ -3,6 +3,7 @@
 
 void Update_Debug(World *world, double dt, float alpha)
 {
+    return;
     for (int i =0;i<MAX_ENTS;i++)
     {
         forc(world, i, ScDebug, debug)

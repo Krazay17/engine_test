@@ -13,3 +13,5 @@ typedef struct Gfx Gfx;
 typedef struct Platform Platform;
 typedef struct User User;
 typedef struct World World;
+
+// typedef float Rect[4];
