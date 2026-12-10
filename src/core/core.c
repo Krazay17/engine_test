@@ -5,53 +5,46 @@
  * Created: 2026-12-06
  *
  */
-#include <stdio.h>
 #include "sol/core.h"
+#include <stdio.h>
 
 #include "sol/module/gfx.h"
 #include "sol/module/platform.h"
-#include "sol/module/world.h"
 #include "sol/module/user.h"
+#include "sol/module/world.h"
 
 int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate)
 {
     int result = 0;
-    result = Platform_Init(core, width, height);
-    result = Gfx_Init(core);
-    result = User_Init(core);
+    result     = Platform_Init(core, width, height);
+    result     = Gfx_Init(core);
+    result     = User_Init(core);
 
     core->last_ticks = Platform_ClockNow();
-    core->tick_rate = tick_rate;
-    core->step_rate = step_rate;
-    core->accum = step_rate;
-    core->dt = tick_rate;
-    core->running = true;
+    core->tick_rate  = tick_rate;
+    core->step_rate  = step_rate;
+    core->accum      = step_rate;
+    core->dt         = tick_rate;
+    core->running    = true;
 
     return result;
 }
 
-static void Core_Worlds_Update(SolCore *core, SystemPhase phase, double dt, float alpha)
+static void Core_Worlds_Update(SolCore *core, SystemPhase phase, double dt)
 {
-    if (phase == SYSTEMPHASE_DRAW)
+    for (int i = 0; i < core->world_count; i++)
     {
-        World *world = User_GetWorld(core);
+        World *world = core->worlds[i];
         if (world)
-            World_Update(world, phase, dt, alpha);
+            World_Update(world, phase, dt);
     }
-    else
-        for (int i = 0; i < core->world_count; i++)
-        {
-            World *world = core->worlds[i];
-            if (world)
-                World_Update(world, phase, dt, alpha);
-        }
 }
 
 static float Get_Dt(u64 *last_ticks)
 {
-    uint64_t now = Platform_ClockNow();
+    uint64_t now   = Platform_ClockNow();
     uint64_t delta = now - *last_ticks;
-    *last_ticks = now;
+    *last_ticks    = now;
 
     double dt = (double)delta / (double)Platform_ClockFreq();
     if (dt > 0.25)
@@ -65,25 +58,28 @@ bool Core_Run(SolCore *core)
         return false;
 
     double dt = Get_Dt(&core->last_ticks);
-    core->dt = dt;
+    core->dt  = dt;
     core->accum += dt;
 
     User_Update(core);
 
-    Core_Worlds_Update(core, SYSTEMPHASE_PRE, dt, 0.0f);
+    Core_Worlds_Update(core, SYSTEMPHASE_PRE, dt);
     while (core->accum >= core->step_rate)
     {
         core->accum -= core->step_rate;
-        Core_Worlds_Update(core, SYSTEMPHASE_STEP, core->step_rate, 0.0f);
+        Core_Worlds_Update(core, SYSTEMPHASE_STEP, core->step_rate);
     }
     double alpha = core->accum / core->step_rate;
-    Core_Worlds_Update(core, SYSTEMPHASE_POST, dt, alpha);
-    Core_Worlds_Update(core, SYSTEMPHASE_DRAW, dt, alpha);
+    Core_Worlds_Update(core, SYSTEMPHASE_POST, dt);
 
     if (core->gfx)
     {
         Gfx_Start(core->gfx);
+        World *world = User_GetWorld(core);
+        if (world)
+            World_Render(world, core->gfx, alpha);
         User_Render(core, alpha);
+        Gfx_Flush(core->gfx);
         Gfx_End(core->gfx);
     }
 

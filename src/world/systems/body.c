@@ -1,15 +1,28 @@
 #include "sol/module/world.h"
 #include <stdio.h>
 
-void Update_Body(World *world, double dt, float alpha)
+void Update_Body(World *world, double dt)
 {
-    for (int i = 0; i < MAX_ENTS; i++)
+    forset(world, ScBody, body)
     {
-        forc(world, i, ScBody, body)
+        int id = set->dense[i];
+        forc(world, id, ScXform, xform)
         {
-            forc(world, i, ScXform, xform)
+            forc(world, id, ScCmd, cmd)
             {
-                xform->pos = vec3add(xform->pos, vec3sca(body->vel, dt));
+                body->vel = vec3add(body->vel, vec3sca(cmd->wishdir, 2.0f));
+            }
+            body->vel.y += (float)(9.81 * dt);
+            xform->pos = vec3add(xform->pos, vec3sca(body->vel, dt));
+            switch (body->kind)
+            {
+            case BODY_RECT:
+                float bottom = xform->pos.y + body->dims.y;
+                if (bottom >= 600)
+                {
+                    xform->pos.y = 600 - body->dims.y;
+                    body->vel.y  = 0;
+                }
             }
         }
     }

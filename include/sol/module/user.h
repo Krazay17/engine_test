@@ -64,6 +64,7 @@ typedef struct User
     vec2 cursor_pos;
     ButtonState keys[SOL_KEY_COUNT];
     ButtonState mice[SOL_MOUSE_COUNT];
+    u32 action_mask;
 } User;
 
 int User_Init(SolCore *core);

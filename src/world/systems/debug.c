@@ -1,7 +1,7 @@
 #include "sol/module/world.h"
 #include <stdio.h>
 
-void Update_Debug(World *world, double dt, float alpha)
+void Update_Debug(World *world, double dt)
 {
     for (int i = 0; i < MAX_ENTS; i++)
     {

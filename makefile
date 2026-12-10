@@ -2,7 +2,7 @@ CC = gcc
 AR = ar
 DIR := build
 CFLAGS := -std=c17 -Wall -g -O0 -MMD -MP -Isrc -Iinclude 
-SRCS := core.c user.c world.c wgpu.c body.c xform.c debug.c
+SRCS := core.c user.c world.c components.c render.c wgpu.c body.c xform.c debug.c cmd.c view.c
 GAME := game/game.c
 
 # find platform with shell command, add platform dependencies to vars

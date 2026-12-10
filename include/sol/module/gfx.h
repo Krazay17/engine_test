@@ -6,8 +6,8 @@
  *
  */
 #pragma once
-#include "sol/types.h"
 #include "sol/math.h"
+#include "sol/types.h"
 
 #define MAX_RECTS 0xffff
 
@@ -17,14 +17,6 @@ typedef enum
     PIPE_RECT,
     PIPE_COUNT,
 } PipeeKind;
-
-typedef struct GfxCtx GfxCtx;
-typedef struct Gfx
-{
-    GfxCtx *ctx;
-    bool started;
-    mat4 ortho;
-} Gfx;
 
 typedef struct Vertex
 {
@@ -38,11 +30,33 @@ typedef struct GfxRect
     vec4 color;
 } GfxRect;
 
-int Gfx_Init(SolCore *core);
+typedef struct GfxCtx GfxCtx;
+typedef struct Gfx
+{
+    GfxCtx *ctx;
+    bool    started;
+    mat4    ortho;
+
+    GfxRect *rects;
+    u32      rects_count;
+} Gfx;
+
+int  Gfx_Init(SolCore *core);
 void Gfx_Deinit(Gfx *gfx);
 void Gfx_Start(Gfx *gfx);
 void Gfx_End(Gfx *gfx);
-
 void Gfx_Resize(GfxCtx *ctx, u32 width, u32 height);
 
+
 void Gfx_Draw_Rectangle(GfxCtx *ctx, const GfxRect *rects, u32 count);
+void Gfx_Flush(Gfx *gfx);
+
+static inline void Gfx_Push_Rectangle(Gfx *gfx, const GfxRect *rects, u32 count)
+{
+    if (gfx->rects_count >= MAX_RECTS)
+        return;
+    for (int i = 0; i < count; i++)
+    {
+        gfx->rects[gfx->rects_count++] = rects[i];
+    }
+}

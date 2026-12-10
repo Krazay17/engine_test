@@ -7,4 +7,5 @@
 
 #include "sol/module/gfx.h"
 #include "sol/module/platform.h"
+#include "sol/module/user.h"
 #include "sol/module/world.h"
