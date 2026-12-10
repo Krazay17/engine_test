@@ -1,0 +1,7 @@
+Language: C
+
+BasedOnStyle: MICROSOFT
+ColumnLimit: 100
+
+AlignConsecutiveAssignments: true
+AlignConsecutiveDeclarations: true

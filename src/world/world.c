@@ -3,7 +3,7 @@
  * Author: Josh Massarella
  * GitHub: https://github.com/Krazay17
  * Created: 2026-12-09
- * 
+ *
  */
 #include "sol/module/world.h"
 
@@ -46,6 +46,18 @@ void World_Update(World *world, SystemPhase phase, double dt, float alpha)
 {
     for (int s = 0; s < world->systems[phase].count; s++)
         world->systems[phase].update[s](world, dt, alpha);
+}
+
+void *World_Get_CompE(World *world, int id, u64 flag)
+{
+    SparseSet *set = (SparseSet *)world->components[flag];
+    if (set)
+    {
+        int idx = set->sparse[id];
+        if (idx != -1)
+            return ((char *)set->data) + (idx * set->data_size);
+    }
+    return NULL;
 }
 
 ScXform *Add_ScXform(World *world, int id)

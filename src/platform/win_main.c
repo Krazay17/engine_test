@@ -9,6 +9,7 @@
 
 #include "sol/core.h"
 #include "sol/module/platform.h"
+#include "sol/module/user.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -90,13 +91,44 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 bool Platform_Update(SolCore *core)
 {
-    (void)core;
     MSG msg;
     while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
     {
-        if (msg.message == WM_QUIT)
+        switch (msg.message)
+        {
+        case WM_QUIT:
             return false;
-
+        // case WM_SYSKEYDOWN:
+        //     User_OnKey(core->user, msg.wParam, true);
+        //     break;
+        // case WM_SYSKEYUP:
+        //     User_OnKey(core->user, msg.wParam, false);
+        //     break;
+        case WM_KEYDOWN:
+            User_OnKey(core->user, msg.wParam, true);
+            break;
+        case WM_KEYUP:
+            User_OnKey(core->user, msg.wParam, false);
+            break;
+        // case WM_LBUTTONDOWN:
+        //     User_OnMouse(core->user, SOL_MOUSE_LEFT, true);
+        //     break;
+        // case WM_LBUTTONUP:
+        //     User_OnMouse(core->user, SOL_MOUSE_LEFT, false);
+        //     break;
+        // case WM_RBUTTONDOWN:
+        //     User_OnMouse(core->user, SOL_MOUSE_RIGHT, true);
+        //     break;
+        // case WM_RBUTTONUP:
+        //     User_OnMouse(core->user, SOL_MOUSE_RIGHT, false);
+        //     break;
+        // case WM_MBUTTONDOWN:
+        //     User_OnMouse(core->user, SOL_MOUSE_MIDDLE, true);
+        //     break;
+        // case WM_MBUTTONUP:
+        //     User_OnMouse(core->user, SOL_MOUSE_MIDDLE, false);
+        //     break;
+        }
         TranslateMessage(&msg);
         DispatchMessage(&msg);
     }

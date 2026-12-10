@@ -8,22 +8,22 @@ typedef struct
 
 static inline vec4 vec4add(const vec4 a, const vec4 b)
 {
-    return (vec4){a.x + b.x, a.y + b.y, a.z + b.z};
+    return (vec4){a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w};
 }
 
 static inline vec4 vec4sub(const vec4 a, const vec4 b)
 {
-    return (vec4){a.x - b.x, a.y - b.y, a.z - b.z};
+    return (vec4){a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w};
 }
 
 static inline vec4 vec4mul(const vec4 a, const vec4 b)
 {
-    return (vec4){a.x * b.x, a.y * b.y, a.z * b.z};
+    return (vec4){a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w};
 }
 
 static inline vec4 vec4sca(const vec4 a, const float s)
 {
-    return (vec4){a.x * s, a.y * s, a.z * s};
+    return (vec4){a.x * s, a.y * s, a.z * s, a.w * s};
 }
 
 static inline vec4 vec4crs(const vec4 a, const vec4 b)
@@ -32,12 +32,13 @@ static inline vec4 vec4crs(const vec4 a, const vec4 b)
         a.y * b.z - b.y * a.z,
         a.z * b.x - b.z * a.x,
         a.x * b.y - b.x * a.y,
+        0.0f,
     };
 }
 
 static inline float vec4dot(const vec4 a, const vec4 b)
 {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
+    return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
 }
 
 static inline float vec4len2(const vec4 a)

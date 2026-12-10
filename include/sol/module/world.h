@@ -36,8 +36,6 @@ struct World
 
     bool ents_active[MAX_ENTS];
     void *components[COMPONENT_COUNT];
-    // void *sim_components[];
-    // void *gfx_components[];
 };
 
 #define SYSTEM_LIST(X)         \
@@ -71,12 +69,12 @@ static inline int World_Create_Ent(World *world)
     world->ents_active[id] = true;
     return id;
 }
-
 typedef struct SparseSet
 {
     int cnt, cap;
     int *sparse, *dense;
     void *data;
+    size_t data_size;
 } SparseSet;
 
 #define SPARSE_SETS(T)           \
@@ -85,6 +83,7 @@ typedef struct SparseSet
         int cnt, cap;            \
         int *sparse, *dense;     \
         T *data;                 \
+        size_t data_size;        \
     } SparseSet_##T;
 COMPONENT_LIST(SPARSE_SETS)
 #undef SPARSE_SETS
@@ -98,7 +97,7 @@ COMPONENT_LIST(SPARSE_SETS)
     }                                                                     \
     if (!set->sparse)                                                     \
     {                                                                     \
-        set->sparse = calloc(MAX_ENTS, sizeof(*set->sparse));             \
+        set->sparse = malloc(sizeof(*set->sparse) * MAX_ENTS);            \
         memset(set->sparse, -1, sizeof(*set->sparse) * MAX_ENTS);         \
     }                                                                     \
     if (set->sparse[ID] != -1)                                            \
@@ -116,8 +115,11 @@ COMPONENT_LIST(SPARSE_SETS)
     int idx = set->cnt++;                                                 \
     set->dense[idx] = ID;                                                 \
     set->sparse[ID] = idx;                                                \
+    set->data_size = sizeof(T);                                           \
     T *C = &set->data[idx];
 
+void *World_Get_CompE(World *world, int id, u64 flag);
+#define World_Get_Comp(W, ID, T) ((T *)World_Get_CompE((W), (ID), (HAS_##T)))
+
 #define World_Get_Set(W, T) ((SparseSet_##T *)W->components[HAS_##T])
-#define World_Get_Comp(W, ID, T) (&World_Get_Set(W, T)->data[World_Get_Set(W, T)->sparse[ID]])
 #define forc(W, ID, T, AS) for (T *AS = World_Get_Comp(W, ID, T); AS != NULL; AS = NULL)

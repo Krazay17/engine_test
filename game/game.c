@@ -21,8 +21,8 @@ int main()
         xform->pos = (vec3){5.0f, 5.0f, 5.0f};
         ScBody *body = Add_ScBody(game, id);
         body->vel = (vec3){1.0f, 1.0f, 1.0f};
-        ScDebug *debug = Add_ScDebug(game, id);
-        debug->Print = PRINT_POS;
+        // ScDebug *debug = Add_ScDebug(game, id);
+        // debug->Print = PRINT_POS;
     }
 
     while (Core_Run(&core))
