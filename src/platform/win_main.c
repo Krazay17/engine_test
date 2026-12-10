@@ -21,20 +21,20 @@ int Platform_Init(SolCore *core, u32 width, u32 height)
     Platform *ref = malloc(sizeof(Platform));
     if (!ref)
         return 1;
-    core->platform = ref;
-    core->platform->width = width;
+    core->platform         = ref;
+    core->platform->width  = width;
     core->platform->height = height;
 
-    HINSTANCE hInstance = GetModuleHandle(NULL);
+    HINSTANCE  hInstance    = GetModuleHandle(NULL);
     const char CLASS_NAME[] = "Sample Window Class";
-    HICON icon = LoadIcon(hInstance, "MAIN_ICON");
+    HICON      icon         = LoadIcon(hInstance, "MAIN_ICON");
 
     WNDCLASS wc = {0};
 
-    wc.lpfnWndProc = WindowProc;
-    wc.hInstance = hInstance;
+    wc.lpfnWndProc   = WindowProc;
+    wc.hInstance     = hInstance;
     wc.lpszClassName = CLASS_NAME;
-    wc.hIcon = icon;
+    wc.hIcon         = icon;
 
     if (!RegisterClass(&wc))
     {
@@ -44,19 +44,18 @@ int Platform_Init(SolCore *core, u32 width, u32 height)
 
     // Create the window.
 
-    HWND hwnd = CreateWindowEx(
-        0,                   // Optional window styles.
-        CLASS_NAME,          // Window class
-        "WGPU Test",         // Window text
-        WS_OVERLAPPEDWINDOW, // Window style
+    HWND hwnd = CreateWindowEx(0,                   // Optional window styles.
+                               CLASS_NAME,          // Window class
+                               "WGPU Test",         // Window text
+                               WS_OVERLAPPEDWINDOW, // Window style
 
-        // Size and position
-        CW_USEDEFAULT, CW_USEDEFAULT, width, height,
+                               // Size and position
+                               CW_USEDEFAULT, CW_USEDEFAULT, width, height,
 
-        NULL,      // Parent window
-        NULL,      // Menu
-        hInstance, // Instance handle
-        NULL       // Additional application data
+                               NULL,         // Parent window
+                               NULL,         // Menu
+                               hInstance,    // Instance handle
+                               ref // Additional application data
     );
 
     if (hwnd == NULL)
@@ -67,9 +66,9 @@ int Platform_Init(SolCore *core, u32 width, u32 height)
 
     ShowWindow(hwnd, 1);
 
-    ref->kind = NATIVEKIND_WIN32;
+    ref->kind               = NATIVEKIND_WIN32;
     ref->as.win32.hInstance = hInstance;
-    ref->as.win32.hwnd = hwnd;
+    ref->as.win32.hwnd      = hwnd;
 
     return 0;
 }
@@ -81,53 +80,81 @@ void Platform_Deinit(Platform *platform)
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    if (uMsg == WM_DESTROY)
+    if (uMsg == WM_NCCREATE)
     {
+        const CREATESTRUCT *cs = (const CREATESTRUCT *)lParam;
+        SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR)cs->lpCreateParams);
+    }
+    Platform *platform = (Platform *)GetWindowLongPtr(hwnd, GWLP_USERDATA);
+
+    switch (uMsg)
+    {
+    case WM_SIZE:
+        if (platform)
+        {
+            if (wParam != SIZE_MINIMIZED)
+            {
+                platform->width  = (u32)LOWORD(lParam);
+                platform->height = (u32)HIWORD(lParam);
+                printf("Wid: %u\n", platform->width);
+            }
+            else
+            {
+                platform->width  = 0;
+                platform->height = 0;
+            }
+        }
+        return 0;
+
+    case WM_DESTROY:
         PostQuitMessage(0);
         return 0;
     }
+
     return DefWindowProc(hwnd, uMsg, wParam, lParam);
 }
 
 bool Platform_Update(SolCore *core)
 {
-    MSG msg;
+    MSG       msg;
+    Platform *platform = core->platform;
+    (void)platform;
     while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
     {
         switch (msg.message)
         {
         case WM_QUIT:
             return false;
-        // case WM_SYSKEYDOWN:
-        //     User_OnKey(core->user, msg.wParam, true);
-        //     break;
-        // case WM_SYSKEYUP:
-        //     User_OnKey(core->user, msg.wParam, false);
-        //     break;
+        case WM_SYSKEYDOWN:
+            User_OnKey(core->user, msg.wParam, true);
+            break;
+        case WM_SYSKEYUP:
+            User_OnKey(core->user, msg.wParam, false);
+            break;
         case WM_KEYDOWN:
             User_OnKey(core->user, msg.wParam, true);
             break;
         case WM_KEYUP:
             User_OnKey(core->user, msg.wParam, false);
             break;
-        // case WM_LBUTTONDOWN:
-        //     User_OnMouse(core->user, SOL_MOUSE_LEFT, true);
-        //     break;
-        // case WM_LBUTTONUP:
-        //     User_OnMouse(core->user, SOL_MOUSE_LEFT, false);
-        //     break;
-        // case WM_RBUTTONDOWN:
-        //     User_OnMouse(core->user, SOL_MOUSE_RIGHT, true);
-        //     break;
-        // case WM_RBUTTONUP:
-        //     User_OnMouse(core->user, SOL_MOUSE_RIGHT, false);
-        //     break;
-        // case WM_MBUTTONDOWN:
-        //     User_OnMouse(core->user, SOL_MOUSE_MIDDLE, true);
-        //     break;
-        // case WM_MBUTTONUP:
-        //     User_OnMouse(core->user, SOL_MOUSE_MIDDLE, false);
-        //     break;
+        case WM_LBUTTONDOWN:
+            User_OnMouse(core->user, SOL_MOUSE_LEFT, true);
+            break;
+        case WM_LBUTTONUP:
+            User_OnMouse(core->user, SOL_MOUSE_LEFT, false);
+            break;
+        case WM_RBUTTONDOWN:
+            User_OnMouse(core->user, SOL_MOUSE_RIGHT, true);
+            break;
+        case WM_RBUTTONUP:
+            User_OnMouse(core->user, SOL_MOUSE_RIGHT, false);
+            break;
+        case WM_MBUTTONDOWN:
+            User_OnMouse(core->user, SOL_MOUSE_MIDDLE, true);
+            break;
+        case WM_MBUTTONUP:
+            User_OnMouse(core->user, SOL_MOUSE_MIDDLE, false);
+            break;
         }
         TranslateMessage(&msg);
         DispatchMessage(&msg);
@@ -140,8 +167,8 @@ void Platform_Sleep(double seconds)
     if (seconds <= 0.0)
         return;
 
-    uint64_t freq = Platform_ClockFreq();
-    uint64_t start = Platform_ClockNow();
+    uint64_t freq         = Platform_ClockFreq();
+    uint64_t start        = Platform_ClockNow();
     uint64_t target_ticks = start + (uint64_t)(seconds * (double)freq);
 
     // Coarse sleep for bulk of the wait, leaving ~2 ms margin for scheduler jitter
@@ -230,12 +257,11 @@ char *Platform_Load_Res(const char *res_name, size_t *out_len)
         return NULL;
     }
 
-    HMODULE mod = GetModuleHandle(NULL);
-    HRSRC res_info = FindResource(mod, res_name, RT_RCDATA);
+    HMODULE mod      = GetModuleHandle(NULL);
+    HRSRC   res_info = FindResource(mod, res_name, RT_RCDATA);
     if (!res_info)
     {
-        fprintf(stderr, "FindResourceA failed for RCDATA '%s' (err=%lu)\n",
-                res_name, GetLastError());
+        fprintf(stderr, "FindResourceA failed for RCDATA '%s' (err=%lu)\n", res_name, GetLastError());
 
         return Platform_Load_File(res_name, out_len);
     }
@@ -250,8 +276,7 @@ char *Platform_Load_Res(const char *res_name, size_t *out_len)
     HGLOBAL res_handle = LoadResource(mod, res_info);
     if (!res_handle)
     {
-        fprintf(stderr, "LoadResource failed for RCDATA '%s' (err=%lu)\n",
-                res_name, GetLastError());
+        fprintf(stderr, "LoadResource failed for RCDATA '%s' (err=%lu)\n", res_name, GetLastError());
         return NULL;
     }
 

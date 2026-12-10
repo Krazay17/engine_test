@@ -310,8 +310,7 @@ int Gfx_Init(SolCore *core)
     GfxCtx *ctx = calloc(1, sizeof(GfxCtx));
     if (!ctx)
         return 2;
-    gfx->ctx = ctx;
-
+    gfx->ctx   = ctx;
     gfx->rects = calloc(0xff, sizeof(GfxRect));
 
     mat4ortho(gfx->ortho, 0.0f, core->platform->width, core->platform->height, 0, -1.0f, 1.0f);
@@ -342,15 +341,20 @@ void Gfx_Deinit(Gfx *gfx)
     free(gfx->ctx);
     free(gfx);
 }
-
-void Gfx_Resize(GfxCtx *ctx, u32 width, u32 height)
+// return is renderable
+bool Gfx_Resize(Gfx *gfx, u32 width, u32 height)
 {
-    if ((ctx->surface_cfg.width != width || ctx->surface_cfg.height != height) && (width > 0 && height > 0))
+    if (!gfx || !gfx->ctx || width == 0 || height == 0)
+        return false;
+    GfxCtx *ctx = gfx->ctx;
+    if ((ctx->surface_cfg.width != width || ctx->surface_cfg.height != height))
     {
         ctx->surface_cfg.width  = width;
         ctx->surface_cfg.height = height;
         wgpuSurfaceConfigure(ctx->surface, &ctx->surface_cfg);
+        mat4ortho(gfx->ortho, 0.0f, (float)width, (float)height, 0, -1.0f, 1.0f);
     }
+    return true;
 }
 
 void Gfx_Start(Gfx *gfx)
@@ -361,17 +365,28 @@ void Gfx_Start(Gfx *gfx)
     if (!ctx->inited || gfx->started)
         return;
 
-    wgpuQueueWriteBuffer(ctx->queue, ctx->bind_groups[BINDGROUP_ORTHO].buffer, 0, gfx->ortho, sizeof(gfx->ortho));
+    wgpuQueueWriteBuffer(ctx->queue, ctx->bind_groups[BINDGROUP_ORTHO].buffer, 0, gfx->ortho, sizeof(mat4));
 
-    WGPUSurfaceTexture surf_tex = WGPU_SURFACE_TEXTURE_INIT;
-    wgpuSurfaceGetCurrentTexture(ctx->surface, &surf_tex);
-    if (surf_tex.status != WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal &&
-        surf_tex.status != WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal)
+    WGPUSurfaceTexture st = WGPU_SURFACE_TEXTURE_INIT;
+    wgpuSurfaceGetCurrentTexture(ctx->surface, &st);
+
+    switch (st.status)
     {
+    case WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal:
+    case WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal:
+        break;
+    default:
+        if (st.texture)
+            wgpuTextureRelease(st.texture);
+        wgpuSurfaceConfigure(ctx->surface, &ctx->surface_cfg);
+        printf("GetCurrentTexture skipped: status=%d (w=%u, h=%u)\n", (int)st.status, ctx->surface_cfg.width,
+               ctx->surface_cfg.height);
         return;
     }
+    if (!st.texture)
+        return;
 
-    ctx->frame_texture = surf_tex.texture;
+    ctx->frame_texture = st.texture;
     ctx->frame_view    = wgpuTextureCreateView(ctx->frame_texture, NULL);
 
     WGPURenderPassColorAttachment color_att = {
@@ -423,10 +438,11 @@ void Gfx_End(Gfx *gfx)
     gfx->started = false;
 }
 
-void Gfx_Draw_Rectangle(GfxCtx *ctx, const GfxRect *rects, u32 count)
+void Gfx_Draw_Rectangle(Gfx *gfx, const GfxRect *rects, u32 count)
 {
-    if (!ctx->inited || !rects || count == 0)
+    if (!gfx || !gfx->started || !rects || count == 0)
         return;
+    GfxCtx *ctx = gfx->ctx;
 
     if (count > MAX_RECTS)
         count = MAX_RECTS;
@@ -440,6 +456,8 @@ void Gfx_Draw_Rectangle(GfxCtx *ctx, const GfxRect *rects, u32 count)
 
 void Gfx_Flush(Gfx *gfx)
 {
-    Gfx_Draw_Rectangle(gfx->ctx, gfx->rects, gfx->rects_count);
+    if (!gfx || !gfx->started)
+        return;
+    Gfx_Draw_Rectangle(gfx, gfx->rects, gfx->rects_count);
     gfx->rects_count = 0;
 }

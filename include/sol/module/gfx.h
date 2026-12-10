@@ -39,16 +39,17 @@ typedef struct Gfx
 
     GfxRect *rects;
     u32      rects_count;
+    u32      width;
+    u32      height;
 } Gfx;
 
 int  Gfx_Init(SolCore *core);
 void Gfx_Deinit(Gfx *gfx);
 void Gfx_Start(Gfx *gfx);
 void Gfx_End(Gfx *gfx);
-void Gfx_Resize(GfxCtx *ctx, u32 width, u32 height);
+bool Gfx_Resize(Gfx *gfx, u32 width, u32 height);
 
-
-void Gfx_Draw_Rectangle(GfxCtx *ctx, const GfxRect *rects, u32 count);
+void Gfx_Draw_Rectangle(Gfx *gfx, const GfxRect *rects, u32 count);
 void Gfx_Flush(Gfx *gfx);
 
 static inline void Gfx_Push_Rectangle(Gfx *gfx, const GfxRect *rects, u32 count)

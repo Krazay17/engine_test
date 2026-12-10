@@ -16,9 +16,6 @@ int main()
     World *game = Core_Create_World(&core);
     World_Sys_AddAll(game);
 
-    printf("WorldCount: %d\n", core.world_count);
-    core.user->view_world = 0;
-
     {
         vec3 dims           = {100, 100, 0};
         int  id             = World_Create_Ent(game);

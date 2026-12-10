@@ -90,7 +90,7 @@ void User_Update(SolCore *core)
         {
             u32 action = action_map[i];
             if (action != 0)
-                user->action_mask |= (1u << action_map[i]);
+                user->action_mask |= (1u << action);
         }
     }
     World *world = User_GetWorld(core);
@@ -109,7 +109,7 @@ void User_Update(SolCore *core)
 void User_Render(SolCore *core, float alpha)
 {
     GfxRect rect[1] = {{.rect = (vec4){0, 0, 100, 100}, .color = (vec4){1.0f, 1.0f, 1.0f, 1.0f}}};
-    Gfx_Draw_Rectangle(core->gfx->ctx, rect, 1);
+    Gfx_Draw_Rectangle(core->gfx, rect, 1);
 }
 
 void User_OnKey(User *user, u32 code, bool down)

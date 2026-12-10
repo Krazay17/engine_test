@@ -72,7 +72,7 @@ bool Core_Run(SolCore *core)
     double alpha = core->accum / core->step_rate;
     Core_Worlds_Update(core, SYSTEMPHASE_POST, dt);
 
-    if (core->gfx)
+    if (core->gfx && Gfx_Resize(core->gfx, core->platform->width, core->platform->height))
     {
         Gfx_Start(core->gfx);
         World *world = User_GetWorld(core);
