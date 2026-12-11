@@ -33,9 +33,9 @@ int action_map[SOL_KEY_COUNT] = {
     [SOL_KEY_7]      = SOLACTION_NONE,  //
     [SOL_KEY_8]      = SOLACTION_NONE,  //
     [SOL_KEY_9]      = SOLACTION_NONE,  //
-    [SOL_KEY_W]      = SOLACTION_UP,    //
+    [SOL_KEY_W]      = SOLACTION_FWD,    //
     [SOL_KEY_A]      = SOLACTION_LEFT,  //
-    [SOL_KEY_S]      = SOLACTION_DOWN,  //
+    [SOL_KEY_S]      = SOLACTION_BWD,  //
     [SOL_KEY_D]      = SOLACTION_RIGHT, //
     [SOL_KEY_F]      = SOLACTION_NONE,  //
     [SOL_KEY_C]      = SOLACTION_NONE,  //
@@ -54,19 +54,18 @@ int action_map[SOL_KEY_COUNT] = {
 
 const char *action_names[SOLACTION_COUNT] = {
     [SOLACTION_NONE]     = "SOLACTION_NONE",     //
-    [SOLACTION_UP]       = "SOLACTION_UP",       //
+    [SOLACTION_FWD]       = "SOLACTION_FWD",       //
     [SOLACTION_LEFT]     = "SOLACTION_LEFT",     //
-    [SOLACTION_DOWN]     = "SOLACTION_DOWN",     //
+    [SOLACTION_BWD]     = "SOLACTION_BWD",     //
     [SOLACTION_RIGHT]    = "SOLACTION_RIGHT",    //
     [SOLACTION_JUMP]     = "SOLACTION_JUMP",     //
     [SOLACTION_ABILITY1] = "SOLACTION_ABILITY1", //
     [SOLACTION_ABILITY2] = "SOLACTION_ABILITY2", //
 };
 
-int User_Init(SolCore *core)
+int User_Init(User *user)
 {
-    core->user = calloc(1, sizeof(User));
-    if (!core->user)
+    if (!user)
         return 1;
     return 0;
 }
@@ -100,7 +99,7 @@ void User_Update(SolCore *core)
         {
             if (cmd->kind == CMD_LOCALPLAYER)
             {
-                Cmd_SetWishdir(cmd, user->action_mask, 0, true);
+                Cmd_SetAction(cmd, user->action_mask, 0);
             }
         }
     }

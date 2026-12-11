@@ -60,3 +60,12 @@ static inline vec3 vec3nrm(const vec3 a)
         return vec3sca(a, 1.0f / l);
     return (vec3){0.0f, 0.0f, 0.0f};
 }
+
+static inline vec3 vec3lerp(const vec3 a, const vec3 b, float alpha)
+{
+    return (vec3){
+        a.x + (b.x - a.x) * alpha,
+        a.y + (b.y - a.y) * alpha,
+        a.z + (b.z - a.z) * alpha,
+    };
+}

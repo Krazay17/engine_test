@@ -39,9 +39,9 @@ typedef struct Platform
     bool is_resizing;
 } Platform;
 
-int Platform_Init(SolCore *core, u32 width, u32 height);
+int Platform_Init(Platform *platform, u32 width, u32 height);
 void Platform_Deinit(Platform *platform);
-bool Platform_Update(SolCore *core);
+bool Platform_Update(Platform *platform, User *user);
 uint64_t Platform_ClockFreq();
 uint64_t Platform_ClockNow();
 void Platform_Sleep(double seconds);

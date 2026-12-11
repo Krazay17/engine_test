@@ -43,7 +43,7 @@ typedef struct Gfx
     u32      height;
 } Gfx;
 
-int  Gfx_Init(SolCore *core);
+int  Gfx_Init(Gfx *gfx, Platform *platform);
 void Gfx_Deinit(Gfx *gfx);
 void Gfx_Start(Gfx *gfx);
 void Gfx_End(Gfx *gfx);

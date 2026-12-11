@@ -41,6 +41,7 @@ struct World
     X(XformLast, SYSTEMPHASE_STEP)                                                                                     \
     X(Cmd, SYSTEMPHASE_STEP)                                                                                           \
     X(Body, SYSTEMPHASE_STEP)                                                                                          \
+    X(View, SYSTEMPHASE_POST)                                                                                          \
     X(Debug, SYSTEMPHASE_POST)
 
 typedef enum

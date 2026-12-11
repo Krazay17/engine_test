@@ -5,7 +5,7 @@ void World_Render(World *world, Gfx *gfx, float alpha)
 {
     forset(world, ScXform, xform)
     {
-        xform->pos_draw = vec3add(xform->pos_last, vec3sca(vec3sub(xform->pos, xform->pos_last), alpha));
+        xform->pos_draw = vec3lerp(xform->pos_last, xform->pos, alpha);
     }
 
     forset(world, ScView, view)
@@ -15,10 +15,12 @@ void World_Render(World *world, Gfx *gfx, float alpha)
         switch (view->kind)
         {
         case VIEW_RECT:
-            Gfx_Push_Rectangle(
-                gfx,
-                &(GfxRect){.rect  = (vec4){xform->pos_draw.x, xform->pos_draw.y, view->dims.x, view->dims.y},
-                           .color = (vec4){0, 1, 0, 1}}, 1);
+            Gfx_Push_Rectangle(gfx,
+                               &(GfxRect){
+                                   .rect  = (vec4){xform->pos_draw.x, xform->pos_draw.y, view->dims.x, view->dims.y},
+                                   .color = view->color,
+                               },
+                               1);
             break;
         }
     }

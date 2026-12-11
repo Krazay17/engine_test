@@ -301,35 +301,33 @@ static void adapter_callback(WGPURequestAdapterStatus status, WGPUAdapter adapte
     wgpuAdapterRequestDevice(adapter, &device_desc, device_callback_info);
 }
 
-int Gfx_Init(SolCore *core)
+int Gfx_Init(Gfx *gfx, Platform *platform)
 {
-    Gfx *gfx = calloc(1, sizeof(Gfx));
     if (!gfx)
         return 1;
-    core->gfx   = gfx;
-    GfxCtx *ctx = calloc(1, sizeof(GfxCtx));
-    if (!ctx)
+    gfx->ctx = calloc(1, sizeof(GfxCtx));
+    if (!gfx->ctx)
         return 2;
-    gfx->ctx   = ctx;
+
     gfx->rects = calloc(0xff, sizeof(GfxRect));
 
-    mat4ortho(gfx->ortho, 0.0f, core->platform->width, core->platform->height, 0, -1.0f, 1.0f);
+    mat4ortho(gfx->ortho, 0.0f, platform->width, platform->height, 0, -1.0f, 1.0f);
 
-    ctx->instance = wgpuCreateInstance(&WGPU_INSTANCE_DESCRIPTOR_INIT);
-    if (!ctx->instance)
+    gfx->ctx->instance = wgpuCreateInstance(&WGPU_INSTANCE_DESCRIPTOR_INIT);
+    if (!gfx->ctx->instance)
     {
         printf("No webgpu instance found!\n");
         return 1;
     }
-    printf("webgpu instance found %p\n", (void *)ctx->instance);
+    printf("webgpu instance found %p\n", (void *)gfx->ctx->instance);
 
     WGPURequestAdapterCallbackInfo adaper_callback_info = {
         .mode      = WGPUCallbackMode_WaitAnyOnly,
         .callback  = adapter_callback,
-        .userdata1 = ctx,
-        .userdata2 = core->platform,
+        .userdata1 = gfx->ctx,
+        .userdata2 = platform,
     };
-    wgpuInstanceRequestAdapter(ctx->instance, NULL, adaper_callback_info);
+    wgpuInstanceRequestAdapter(gfx->ctx->instance, NULL, adaper_callback_info);
 
     return 0;
 }

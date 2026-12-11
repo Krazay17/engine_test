@@ -67,7 +67,7 @@ typedef struct User
     u32 action_mask;
 } User;
 
-int User_Init(SolCore *core);
+int User_Init(User *user);
 void User_Deinit(User *self);
 void User_Update(SolCore *core);
 void User_Render(SolCore *core, float alpha);

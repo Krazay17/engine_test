@@ -12,6 +12,7 @@ typedef struct
     enum
     {
         BODY_RECT,
+        BODY_3D,
     } kind;
     vec3  dims;
     vec3  vel;
@@ -71,4 +72,4 @@ COMPONENT_LIST(ADD_COMPONENT)
 COMPONENT_LIST(UPDATE_COMPONENT)
 #undef UPDATE_COMPONENT
 
-void Cmd_SetWishdir(ScCmd *cmd, u32 action_mask, float yaw, bool two_d);
+void Cmd_SetAction(ScCmd *cmd, u32 action_mask, float yaw);

@@ -27,6 +27,7 @@ typedef struct SolCore
     Gfx *gfx;
     Platform *platform;
     User *user;
+    Bank *bank;
 
     World *worlds[MAX_WORLDS];
     int world_count;

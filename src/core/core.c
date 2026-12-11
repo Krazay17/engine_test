@@ -8,6 +8,7 @@
 #include "sol/core.h"
 #include <stdio.h>
 
+#include "sol/module/bank.h"
 #include "sol/module/gfx.h"
 #include "sol/module/platform.h"
 #include "sol/module/user.h"
@@ -15,10 +16,16 @@
 
 int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate)
 {
-    int result = 0;
-    result     = Platform_Init(core, width, height);
-    result     = Gfx_Init(core);
-    result     = User_Init(core);
+    int result     = 0;
+    core->platform = calloc(1, sizeof(Platform));
+    core->gfx      = calloc(1, sizeof(Gfx));
+    core->user     = calloc(1, sizeof(User));
+    core->bank     = calloc(1, sizeof(Bank));
+
+    result = Platform_Init(core->platform, width, height);
+    result = Gfx_Init(core->gfx, core->platform);
+    result = User_Init(core->user);
+    result = Bank_Init(core->bank);
 
     core->last_ticks = Platform_ClockNow();
     core->tick_rate  = tick_rate;
@@ -54,7 +61,7 @@ static float Get_Dt(u64 *last_ticks)
 
 bool Core_Run(SolCore *core)
 {
-    if (!core || !Platform_Update(core))
+    if (!core || !Platform_Update(core->platform, core->user))
         return false;
 
     double dt = Get_Dt(&core->last_ticks);

@@ -24,11 +24,10 @@ int main()
         xform->pos          = (vec3){5.0f, 5.0f, 5.0f};
         ScBody *body        = Add_ScBody(game, id);
         body->dims          = dims;
-        body->vel           = (vec3){1.0f, 1.0f, 1.0f};
         body->kind          = BODY_RECT;
         ScView *view        = Add_ScView(game, id);
         view->kind          = VIEW_RECT;
-        view->color         = (vec4){1, 1, 1, 1};
+        view->color         = (vec4){0, 1, 0, 1};
         view->dims          = dims;
         ScCmd *cmd          = Add_ScCmd(game, id);
         cmd->kind           = CMD_LOCALPLAYER;

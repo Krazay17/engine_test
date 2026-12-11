@@ -16,14 +16,12 @@
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-int Platform_Init(SolCore *core, u32 width, u32 height)
+int Platform_Init(Platform *platform, u32 width, u32 height)
 {
-    Platform *ref = malloc(sizeof(Platform));
-    if (!ref)
+    if (!platform)
         return 1;
-    core->platform         = ref;
-    core->platform->width  = width;
-    core->platform->height = height;
+    platform->width  = width;
+    platform->height = height;
 
     HINSTANCE  hInstance    = GetModuleHandle(NULL);
     const char CLASS_NAME[] = "Sample Window Class";
@@ -52,10 +50,10 @@ int Platform_Init(SolCore *core, u32 width, u32 height)
                                // Size and position
                                CW_USEDEFAULT, CW_USEDEFAULT, width, height,
 
-                               NULL,         // Parent window
-                               NULL,         // Menu
-                               hInstance,    // Instance handle
-                               ref // Additional application data
+                               NULL,      // Parent window
+                               NULL,      // Menu
+                               hInstance, // Instance handle
+                               platform   // Additional application data
     );
 
     if (hwnd == NULL)
@@ -66,9 +64,9 @@ int Platform_Init(SolCore *core, u32 width, u32 height)
 
     ShowWindow(hwnd, 1);
 
-    ref->kind               = NATIVEKIND_WIN32;
-    ref->as.win32.hInstance = hInstance;
-    ref->as.win32.hwnd      = hwnd;
+    platform->kind               = NATIVEKIND_WIN32;
+    platform->as.win32.hInstance = hInstance;
+    platform->as.win32.hwnd      = hwnd;
 
     return 0;
 }
@@ -96,7 +94,6 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             {
                 platform->width  = (u32)LOWORD(lParam);
                 platform->height = (u32)HIWORD(lParam);
-                printf("Wid: %u\n", platform->width);
             }
             else
             {
@@ -114,11 +111,9 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
     return DefWindowProc(hwnd, uMsg, wParam, lParam);
 }
 
-bool Platform_Update(SolCore *core)
+bool Platform_Update(Platform *core, User *user)
 {
     MSG       msg;
-    Platform *platform = core->platform;
-    (void)platform;
     while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
     {
         switch (msg.message)
@@ -126,34 +121,34 @@ bool Platform_Update(SolCore *core)
         case WM_QUIT:
             return false;
         case WM_SYSKEYDOWN:
-            User_OnKey(core->user, msg.wParam, true);
+            User_OnKey(user, msg.wParam, true);
             break;
         case WM_SYSKEYUP:
-            User_OnKey(core->user, msg.wParam, false);
+            User_OnKey(user, msg.wParam, false);
             break;
         case WM_KEYDOWN:
-            User_OnKey(core->user, msg.wParam, true);
+            User_OnKey(user, msg.wParam, true);
             break;
         case WM_KEYUP:
-            User_OnKey(core->user, msg.wParam, false);
+            User_OnKey(user, msg.wParam, false);
             break;
         case WM_LBUTTONDOWN:
-            User_OnMouse(core->user, SOL_MOUSE_LEFT, true);
+            User_OnMouse(user, SOL_MOUSE_LEFT, true);
             break;
         case WM_LBUTTONUP:
-            User_OnMouse(core->user, SOL_MOUSE_LEFT, false);
+            User_OnMouse(user, SOL_MOUSE_LEFT, false);
             break;
         case WM_RBUTTONDOWN:
-            User_OnMouse(core->user, SOL_MOUSE_RIGHT, true);
+            User_OnMouse(user, SOL_MOUSE_RIGHT, true);
             break;
         case WM_RBUTTONUP:
-            User_OnMouse(core->user, SOL_MOUSE_RIGHT, false);
+            User_OnMouse(user, SOL_MOUSE_RIGHT, false);
             break;
         case WM_MBUTTONDOWN:
-            User_OnMouse(core->user, SOL_MOUSE_MIDDLE, true);
+            User_OnMouse(user, SOL_MOUSE_MIDDLE, true);
             break;
         case WM_MBUTTONUP:
-            User_OnMouse(core->user, SOL_MOUSE_MIDDLE, false);
+            User_OnMouse(user, SOL_MOUSE_MIDDLE, false);
             break;
         }
         TranslateMessage(&msg);
