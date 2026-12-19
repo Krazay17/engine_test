@@ -67,6 +67,7 @@ int User_Init(User *user)
 {
     if (!user)
         return 1;
+        
     return 0;
 }
 

@@ -16,11 +16,11 @@ typedef uint32_t u32;
 typedef uint64_t u64;
 
 typedef struct SolCore  SolCore;
-typedef struct Gfx      Gfx;
 typedef struct Platform Platform;
+typedef struct Gfx      Gfx;
 typedef struct User     User;
 typedef struct World    World;
-typedef struct Bank     Bank;
+typedef struct Loader   Loader;
 
 typedef enum
 {
@@ -34,17 +34,3 @@ typedef enum
     SOLACTION_ABILITY2,
     SOLACTION_COUNT,
 } SolActions;
-
-typedef struct
-{
-    u32    bone_count;
-    size_t size;
-} Model;
-
-typedef struct
-{
-    u32 format;
-    u32 width;
-    u32 height;
-    size_t size;
-} Image;

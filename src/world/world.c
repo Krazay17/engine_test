@@ -14,7 +14,6 @@ int World_Init(World *world)
 
 void World_Deinit(World *world)
 {
-    free(world);
 }
 
 SystemUpdate system_updates[SYSTEMKIND_COUNT] = {

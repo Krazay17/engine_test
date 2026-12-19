@@ -35,6 +35,29 @@ int main()
         // ScDebug *debug = Add_ScDebug(game, id);
         // debug->Print = PRINT_POS;
     }
+    for (int i = 0; i < 10; i++)
+    {
+        vec3 dims = (vec3){50.0f, 50.0f};
+        int  id   = World_Create_Ent(game);
+
+        ScXform *xform = Add_ScXform(game, id);
+        float    x_pos = (float)rand() / (float)RAND_MAX * 800.0f;
+
+        printf("xpos: %f\n", x_pos);
+        xform->pos = (vec3){x_pos, 400.0f, 0.0f};
+
+        ScBody *body = Add_ScBody(game, id);
+        body->kind   = BODY_RECT;
+        body->dims   = dims;
+        float x_vel  = 1.0f - (float)rand() / (float)RAND_MAX;
+        printf("xvel: %f\n", x_vel);
+        body->vel = (vec3){x_vel, -500.0f};
+
+        ScView *view = Add_ScView(game, id);
+        view->kind   = VIEW_RECT;
+        view->color  = (vec4){0, 1, 0, 1};
+        view->dims   = dims;
+    }
 
     while (Core_Run(&core))
     {

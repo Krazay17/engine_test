@@ -48,6 +48,7 @@ void Gfx_Deinit(Gfx *gfx);
 void Gfx_Start(Gfx *gfx);
 void Gfx_End(Gfx *gfx);
 bool Gfx_Resize(Gfx *gfx, u32 width, u32 height);
+void Gfx_UploadBuffers(Gfx *gfx, Loader *loader);
 
 void Gfx_Draw_Rectangle(Gfx *gfx, const GfxRect *rects, u32 count);
 void Gfx_Flush(Gfx *gfx);

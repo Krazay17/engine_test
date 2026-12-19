@@ -3,37 +3,37 @@
  * Author: Josh Massarella
  * GitHub: https://github.com/Krazay17
  * Created: 2026-12-09
- * 
+ *
  */
 #pragma once
 #include "sol/types.h"
 
 #define MAX_WORLDS 4
 
-typedef struct Gfx Gfx;
+typedef struct Gfx      Gfx;
 typedef struct Platform Platform;
-typedef struct World World;
+typedef struct World    World;
 typedef struct SolCore
 {
     bool running;
     bool debug;
 
     uint64_t last_ticks;
-    double dt;
-    double accum;
-    double tick_rate;
-    double step_rate;
+    double   dt;
+    double   accum;
+    double   tick_rate;
+    double   step_rate;
 
-    Gfx *gfx;
+    Gfx      *gfx;
     Platform *platform;
-    User *user;
-    Bank *bank;
+    User     *user;
+    Loader   *loader;
 
     World *worlds[MAX_WORLDS];
-    int world_count;
+    int    world_count;
 } SolCore;
 
-int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate);
+int  Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate);
 void Core_Deinit(SolCore *core);
 bool Core_Run(SolCore *core);
 

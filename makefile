@@ -2,8 +2,11 @@ CC = gcc
 AR = ar
 DIR := build
 CFLAGS := -std=c17 -Wall -g -O0 -MMD -MP -Isrc -Iinclude 
-SRCS := core.c user.c world.c components.c render.c wgpu.c body.c xform.c debug.c cmd.c view.c bank.c
+SRCS := core.c user.c world.c components.c render.c wgpu.c body.c xform.c debug.c cmd.c view.c loader.c model.c image.c
 GAME := game/game.c
+
+# when looking for a .c file, try using these paths if not found immediately
+vpath %.c src/core src/platform src/user src/world src/world/systems src/gfx src/res
 
 # find platform with shell command, add platform dependencies to vars
 UNAME_S := $(shell uname -s)
@@ -27,9 +30,6 @@ endif
 OBJS := $(addprefix $(DIR)/,$(SRCS:.c=.o))
 # iterate OBJS and change every .o to .d to list every dependency file
 DEPS := $(OBJS:.o=.d) $(DIR)/game.d
-
-# when looking for a .c file, try using these paths if not found immediately
-vpath %.c src/core src/platform src/user src/world src/world/systems src/gfx src/bank
 
 # don't look for file changes in these build steps
 .PHONY: all clean

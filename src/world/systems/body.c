@@ -57,7 +57,7 @@ void Update_Body(World *world, double dt)
                     }
                 }
 
-                body->vel.y += (float)(98.1 * dt * 5.0f);
+                body->vel.y += (float)(98.1 * dt * 5.0);
                 vec3 friction = vec3sca(body->vel, 0.9f);
                 body->vel.x = friction.x;
                 xform->pos = vec3add(xform->pos, vec3sca(body->vel, dt));

@@ -7,6 +7,7 @@
 #include "sol/math.h"
 #include "sol/module/gfx.h"
 #include "sol/module/platform.h"
+#include "sol/module/loader.h"
 
 enum
 {
@@ -337,7 +338,6 @@ void Gfx_Deinit(Gfx *gfx)
     wgpuSurfaceRelease(gfx->ctx->surface);
     wgpuInstanceRelease(gfx->ctx->instance);
     free(gfx->ctx);
-    free(gfx);
 }
 // return is renderable
 bool Gfx_Resize(Gfx *gfx, u32 width, u32 height)
@@ -353,6 +353,12 @@ bool Gfx_Resize(Gfx *gfx, u32 width, u32 height)
         mat4ortho(gfx->ortho, 0.0f, (float)width, (float)height, 0, -1.0f, 1.0f);
     }
     return true;
+}
+
+void Gfx_UploadBuffers(Gfx *gfx, Loader *loader)
+{
+    // for(int i = 0;i<loader->)
+    // loader->loaded_images->uploaded
 }
 
 void Gfx_Start(Gfx *gfx)

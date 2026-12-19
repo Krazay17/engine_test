@@ -8,9 +8,9 @@
 #include "sol/core.h"
 #include <stdio.h>
 
-#include "sol/module/bank.h"
-#include "sol/module/gfx.h"
 #include "sol/module/platform.h"
+#include "sol/module/loader.h"
+#include "sol/module/gfx.h"
 #include "sol/module/user.h"
 #include "sol/module/world.h"
 
@@ -18,14 +18,14 @@ int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double ste
 {
     int result     = 0;
     core->platform = calloc(1, sizeof(Platform));
+    core->loader   = calloc(1, sizeof(Loader));
     core->gfx      = calloc(1, sizeof(Gfx));
     core->user     = calloc(1, sizeof(User));
-    core->bank     = calloc(1, sizeof(Bank));
 
     result = Platform_Init(core->platform, width, height);
+    result = Loader_Init(core->loader);
     result = Gfx_Init(core->gfx, core->platform);
     result = User_Init(core->user);
-    result = Bank_Init(core->bank);
 
     core->last_ticks = Platform_ClockNow();
     core->tick_rate  = tick_rate;
@@ -81,6 +81,7 @@ bool Core_Run(SolCore *core)
 
     if (core->gfx && Gfx_Resize(core->gfx, core->platform->width, core->platform->height))
     {
+        Gfx_UploadBuffers(core->gfx, core->loader);
         Gfx_Start(core->gfx);
         World *world = User_GetWorld(core);
         if (world)
@@ -97,10 +98,29 @@ bool Core_Run(SolCore *core)
 void Core_Deinit(SolCore *core)
 {
     for (int i = 0; i < core->world_count; i++)
-        World_Deinit(core->worlds[i]);
-    User_Deinit(core->user);
-    Gfx_Deinit(core->gfx);
-    Platform_Deinit(core->platform);
+    {
+        World *world = core->worlds[i];
+        if (world)
+        {
+            World_Deinit(world);
+            free(world);
+        }
+    }
+    if (core->user)
+    {
+        User_Deinit(core->user);
+        free(core->user);
+    }
+    if (core->gfx)
+    {
+        Gfx_Deinit(core->gfx);
+        free(core->gfx);
+    }
+    if (core->platform)
+    {
+        Platform_Deinit(core->platform);
+        free(core->platform);
+    }
 }
 
 World *Core_Create_World(SolCore *core)

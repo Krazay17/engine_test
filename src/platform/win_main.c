@@ -73,7 +73,6 @@ int Platform_Init(Platform *platform, u32 width, u32 height)
 
 void Platform_Deinit(Platform *platform)
 {
-    free(platform);
 }
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)

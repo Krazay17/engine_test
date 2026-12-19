@@ -3,5 +3,6 @@ Language: C
 BasedOnStyle: MICROSOFT
 ColumnLimit: 120
 
+SortIncludes: false
 AlignConsecutiveAssignments: true
 AlignConsecutiveDeclarations: true
