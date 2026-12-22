@@ -1,7 +1,7 @@
 #pragma once
 #include "sol/types.h"
 
-typedef struct
+typedef struct Image
 {
     u32    format;
     u32    width;

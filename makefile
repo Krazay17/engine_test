@@ -2,16 +2,16 @@ CC = gcc
 AR = ar
 DIR := build
 CFLAGS := -std=c17 -Wall -g -O0 -MMD -MP -Isrc -Iinclude 
-SRCS := core.c user.c world.c components.c render.c wgpu.c body.c xform.c debug.c cmd.c view.c loader.c model.c image.c
+SRCS := core.c user.c world.c components.c render.c wgpu.c body.c xform.c debug.c cmd.c view.c loader.c model.c image.c audio.c cJSON.c
 GAME := game/game.c
 
 # when looking for a .c file, try using these paths if not found immediately
-vpath %.c src/core src/platform src/user src/world src/world/systems src/gfx src/res
+vpath %.c src/core src/platform src/user src/world src/world/systems src/gfx src/res deps/cJSON
 
 # find platform with shell command, add platform dependencies to vars
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S), Windows_NT)
-    CFLAGS += -Ideps/wgpu-gnu/include
+    CFLAGS += -Ideps/wgpu-gnu/include -Ideps/miniaudio -Ideps/cJSON
     SRCS += win_main.c
     LDFLAGS := deps/wgpu-gnu/lib/libwgpu_native.a -lws2_32 -lntdll -lmincore -lm
 	EXT := .exe

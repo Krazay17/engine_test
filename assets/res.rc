@@ -1,3 +1,5 @@
 MAIN_ICON ICON "assets/images/SolEngine.ico"
 tri_test.wgsl RCDATA "assets/shaders/tri_test.wgsl"
 square.wgsl RCDATA "assets/shaders/square.wgsl"
+cube.glb RCDATA "assets/models/cube.glb"
+music1.wav RCDATA "assets/audios/music1.wav"
