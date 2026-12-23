@@ -1,8 +1,9 @@
 #include "sol/module/loader.h"
-#include "sol/module/image.h"
-#include "sol/module/audio.h"
-#include "sol/module/model.h"
 #include "sol/module/platform.h"
+
+#include "sol/res/image.h"
+#include "sol/res/sound.h"
+#include "sol/res/model.h"
 #include "cJSON.h"
 
 int Loader_Init(Loader *loader)
@@ -12,7 +13,7 @@ int Loader_Init(Loader *loader)
 
     loader->loaded_models = calloc(MAX_MODELS, sizeof(Model));
     loader->loaded_images = calloc(MAX_IMAGES, sizeof(Image));
-    loader->loaded_audios = calloc(MAX_AUDIOS, sizeof(Audio));
+    loader->loaded_sounds = calloc(MAX_AUDIOS, sizeof(Sound));
 
     Loader_LoadModels(loader);
     Loader_LoadImages(loader);
@@ -39,11 +40,10 @@ void Loader_LoadImages(Loader *loader)
 }
 void Loader_LoadAudios(Loader *loader)
 {
-    loader->loaded_audios = calloc(AUDIOKIND_COUNT, sizeof(Audio));
+    loader->loaded_sounds = calloc(SOUNDKIND_COUNT, sizeof(Sound));
 
-    size_t size = 0;
-    char  *data = Platform_Load_Res("music1.wav", &size);
+    SolRes res = Platform_Load_Res("music1.wav", 0);
 
-    if (data)
-        Audio_Parse(&loader->loaded_audios[AUDIOKIND_MUSIC1], data, size);
+    if (res.data)
+        Sound_Parse(&loader->loaded_sounds[SOUNDKIND_MUSIC1], res.data, res.size);
 }

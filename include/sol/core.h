@@ -25,6 +25,7 @@ typedef struct SolCore
     double   step_rate;
 
     Gfx      *gfx;
+    Audio    *audio;
     Platform *platform;
     User     *user;
     Loader   *loader;

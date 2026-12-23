@@ -22,29 +22,30 @@ typedef struct
 
 typedef struct
 {
-    void *display;
+    void         *display;
     unsigned long window;
 } LinuxRef;
 
 typedef struct Platform
 {
     NativeKind kind;
-    union
-    {
+    union {
         Win32Ref win32;
         LinuxRef linux;
     } as;
-    u32 width;
-    u32 height;
+    u32  width;
+    u32  height;
     bool is_resizing;
 } Platform;
 
-int Platform_Init(Platform *platform, u32 width, u32 height);
-void Platform_Deinit(Platform *platform);
-bool Platform_Update(Platform *platform, User *user);
+int      Platform_Init(Platform *platform, u32 width, u32 height);
+void     Platform_Deinit(Platform *platform);
+bool     Platform_Update(Platform *platform, User *user);
 uint64_t Platform_ClockFreq();
 uint64_t Platform_ClockNow();
-void Platform_Sleep(double seconds);
+void     Platform_Sleep(double seconds);
 
-char *Platform_Load_Res(const char *res_name, size_t *out_len);
-char *Platform_Load_File(const char *path, size_t *out_len);
+SolRes Platform_Load_Res(const char *res_name, SolResFlags flags);
+char  *Platform_Load_File(const char *path, size_t *out_len);
+
+void Platform_Free_Res(SolRes *res);

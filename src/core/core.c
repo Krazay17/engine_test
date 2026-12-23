@@ -11,21 +11,39 @@
 #include "sol/module/platform.h"
 #include "sol/module/loader.h"
 #include "sol/module/gfx.h"
+#include "sol/module/audio.h"
 #include "sol/module/user.h"
 #include "sol/module/world.h"
 
 int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate)
 {
-    int result     = 0;
     core->platform = calloc(1, sizeof(Platform));
     core->loader   = calloc(1, sizeof(Loader));
     core->gfx      = calloc(1, sizeof(Gfx));
     core->user     = calloc(1, sizeof(User));
+    core->audio    = calloc(1, sizeof(Audio));
+
+    int result = 0;
 
     result = Platform_Init(core->platform, width, height);
-    result = Loader_Init(core->loader);
+    if (result != 0)
+        printf("Platform Init Fail %d\n", result);
+
+    result = Audio_Init(core->audio);
+    if (result != 0)
+        printf("Audio Init Fail %d\n", result);
+
     result = Gfx_Init(core->gfx, core->platform);
+    if (result != 0)
+        printf("Gfx Init Fail %d\n", result);
+
+    result = Loader_Init(core->loader);
+    if (result != 0)
+        printf("Loader Init Fail %d\n", result);
+
     result = User_Init(core->user);
+    if (result != 0)
+        printf("User Init Fail %d\n", result);
 
     core->last_ticks = Platform_ClockNow();
     core->tick_rate  = tick_rate;

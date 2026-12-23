@@ -1,11 +1,11 @@
+#include "sol/module/gfx.h"
+
 #include "webgpu/wgpu.h"
 #include "webgpu/webgpu.h"
 #include <assert.h>
 #include <stdio.h>
 
-#include "sol/core.h"
 #include "sol/math.h"
-#include "sol/module/gfx.h"
 #include "sol/module/platform.h"
 #include "sol/module/loader.h"
 
@@ -106,13 +106,12 @@ static void Create_Buffers(GfxCtx *ctx)
 
 static WGPURenderPipeline Build_TriTest(GfxCtx *ctx)
 {
-    size_t str_len   = 0;
-    char  *wgsl_code = Platform_Load_Res("tri_test.wgsl", &str_len);
-    if (!wgsl_code)
+    SolRes res = Platform_Load_Res("tri_test.wgsl", 0);
+    if (!res.data)
         return NULL;
 
     WGPUShaderSourceWGSL wgsl_src = WGPU_SHADER_SOURCE_WGSL_INIT;
-    wgsl_src.code                 = (WGPUStringView){.data = wgsl_code, .length = str_len};
+    wgsl_src.code                 = (WGPUStringView){.data = res.data, .length = res.size};
 
     WGPUShaderModuleDescriptor sm_desc = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
     sm_desc.nextInChain                = &wgsl_src.chain;
@@ -153,13 +152,12 @@ static WGPURenderPipeline Build_TriTest(GfxCtx *ctx)
 
 static WGPURenderPipeline Build_Rect(GfxCtx *ctx)
 {
-    size_t str_len   = 0;
-    char  *wgsl_code = Platform_Load_Res("square.wgsl", &str_len);
-    if (!wgsl_code)
+    SolRes res = Platform_Load_Res("square.wgsl", 0);
+    if (!res.data)
         return NULL;
 
     WGPUShaderSourceWGSL wgsl_src = WGPU_SHADER_SOURCE_WGSL_INIT;
-    wgsl_src.code                 = (WGPUStringView){wgsl_code, str_len};
+    wgsl_src.code                 = (WGPUStringView){res.data, res.size};
 
     WGPUShaderModuleDescriptor sm_desc = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
     sm_desc.nextInChain                = &wgsl_src.chain;
@@ -206,7 +204,10 @@ static WGPURenderPipeline Build_Rect(GfxCtx *ctx)
 
     WGPURenderPipeline pipeline = wgpuDeviceCreateRenderPipeline(ctx->device, &pipe_desc);
     wgpuPipelineLayoutRelease(pipe_layout);
-    wgpuShaderModuleRelease(shader); // safe to release once pipeline is created
+    if (shader)
+        wgpuShaderModuleRelease(shader); // safe to release once pipeline is created
+
+    Platform_Free_Res(&res);
 
     return pipeline;
 }

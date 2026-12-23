@@ -21,9 +21,23 @@ typedef uint64_t u64;
 typedef struct SolCore  SolCore;
 typedef struct Platform Platform;
 typedef struct Gfx      Gfx;
+typedef struct Audio    Audio;
 typedef struct User     User;
 typedef struct World    World;
 typedef struct Loader   Loader;
+
+typedef enum
+{
+    SOLRESFLAG_NONE          = 0,
+    SOLRESFLAG_HEAP          = (1u << 0),
+    SOLRESFLAG_ADDTERMINATOR = (1u << 1),
+} SolResFlags;
+typedef struct SolRes
+{
+    const void *data;
+    size_t      size;
+    u32         flags;
+} SolRes;
 
 typedef enum
 {

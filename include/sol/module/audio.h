@@ -1,18 +1,14 @@
 #pragma once
 #include "sol/types.h"
 
+typedef enum SoundKind SoundKind;
+
 typedef struct Audio
 {
-    void  *data;
-    size_t size;
-    float  length;
-    u32    type;
+    void *ctx;
+    bool  started;
+    float volume_master;
 } Audio;
 
-typedef enum
-{
-    AUDIOKIND_MUSIC1,
-    AUDIOKIND_COUNT,
-} AudioKind;
-
-void Audio_Parse(Audio *audio, const void *data, const size_t size);
+int  Audio_Init(Audio *audio);
+void Audio_PlaySound(Audio *audio, Loader *loader, SoundKind kind);

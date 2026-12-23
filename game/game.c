@@ -59,8 +59,10 @@ int main()
         view->dims   = dims;
     }
 
+    Audio_PlaySound(core.audio, core.loader, SOUNDKIND_MUSIC1);
     while (Core_Run(&core))
     {
+
     }
 
     Core_Deinit(&core);

@@ -7,7 +7,6 @@
  */
 #include <stdio.h>
 
-#include "sol/core.h"
 #include "sol/module/platform.h"
 #include "sol/module/user.h"
 
@@ -112,7 +111,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 bool Platform_Update(Platform *core, User *user)
 {
-    MSG       msg;
+    MSG msg;
     while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
     {
         switch (msg.message)
@@ -240,60 +239,69 @@ char *Platform_Load_File(const char *path, size_t *out_len)
     return buf;
 }
 
-char *Platform_Load_Res(const char *res_name, size_t *out_len)
+SolRes Platform_Load_Res(const char *res_name, SolResFlags flags)
 {
-    if (out_len)
-    {
-        *out_len = 0;
-    }
+    SolRes res = {0};
+    res.flags  = flags;
     if (!res_name)
-    {
-        return NULL;
-    }
+        return res;
 
     HMODULE mod      = GetModuleHandle(NULL);
     HRSRC   res_info = FindResource(mod, res_name, RT_RCDATA);
     if (!res_info)
     {
-        fprintf(stderr, "FindResourceA failed for RCDATA '%s' (err=%lu)\n", res_name, GetLastError());
-
-        return Platform_Load_File(res_name, out_len);
+        fprintf(stderr, "No RCDATA '%s'\n", res_name);
+        return res;
     }
 
     DWORD size = SizeofResource(mod, res_info);
     if (size == 0)
     {
         fprintf(stderr, "Empty RCDATA '%s'\n", res_name);
-        return NULL;
+        return res;
     }
 
     HGLOBAL res_handle = LoadResource(mod, res_info);
     if (!res_handle)
     {
         fprintf(stderr, "LoadResource failed for RCDATA '%s' (err=%lu)\n", res_name, GetLastError());
-        return NULL;
+        return res;
     }
 
     const void *data = LockResource(res_handle);
     if (!data)
     {
         fprintf(stderr, "LockResource failed for RCDATA '%s'\n", res_name);
-        return NULL;
+        return res;
     }
 
-    /* Copy into a heap buffer with a trailing '\0' so string APIs are safe */
-    char *copy = malloc((size_t)size + 1);
-    if (!copy)
+    if (flags & SOLRESFLAG_HEAP)
     {
-        return NULL;
+        char *copy = malloc((size_t)size);
+        if (!copy)
+        {
+            return res;
+        }
+
+        memcpy(copy, data, (size_t)size);
+        res.data = copy;
     }
-
-    memcpy(copy, data, (size_t)size);
-    copy[size] = '\0';
-
-    if (out_len)
+    else
     {
-        *out_len = (size_t)size;
+        res.data = data;
     }
-    return copy;
+
+    res.size = (size_t)size;
+
+    return res;
+}
+void Platform_Free_Res(SolRes *res)
+{
+    if (res->flags & SOLRESFLAG_HEAP)
+    {
+        free(res->data);
+    }
+    res->data  = NULL;
+    res->size  = 0;
+    res->flags = 0;
 }
