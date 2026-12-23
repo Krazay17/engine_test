@@ -1,15 +1,22 @@
+/*
+ * File: sound.h
+ * Author: Josh Massarella
+ * GitHub: https://github.com/Krazay17
+ * Created: 2026-12-23
+ * 
+ */
 #pragma once
 #include "sol/types.h"
 
 typedef struct Sound
 {
-    void  *data;
-    size_t size;
-    float  length;
-    u32    type;
+    float *pcm;
+    u32    frames;
+    u32    channels;
+    u32    sample_rate;
 } Sound;
 
-typedef enum SoundKind
+typedef enum
 {
     SOUNDKIND_MUSIC1,
     SOUNDKIND_COUNT,

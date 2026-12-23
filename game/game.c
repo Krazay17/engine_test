@@ -59,10 +59,13 @@ int main()
         view->dims   = dims;
     }
 
-    Audio_PlaySound(core.audio, core.loader, SOUNDKIND_MUSIC1);
+    Audio_ReadySounds(core.audio, core.loader);
+    // Audio_PlaySound(core.audio, SOUNDKIND_MUSIC1);
+
     while (Core_Run(&core))
     {
-
+        printf("%f\n", Core_Apptime_Get(&core));
+        // Audio_PlayTone(core.audio, TONEKIND_SINE, sin(core.last_ticks) * 1000.0);
     }
 
     Core_Deinit(&core);

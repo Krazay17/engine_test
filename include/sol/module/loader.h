@@ -25,5 +25,5 @@ int  Loader_Init(Loader *loader);
 void Loader_Update(Loader *loader);
 void Loader_LoadModels(Loader *loader);
 void Loader_LoadImages(Loader *loader);
-void Loader_LoadAudios(Loader *loader);
+void Loader_LoadSounds(Loader *loader);
 

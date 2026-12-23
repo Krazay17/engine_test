@@ -1,8 +1,6 @@
 #pragma once
 #include "sol/types.h"
 
-typedef enum SoundKind SoundKind;
-
 typedef struct Audio
 {
     void *ctx;
@@ -10,5 +8,13 @@ typedef struct Audio
     float volume_master;
 } Audio;
 
+typedef enum
+{
+    TONEKIND_SINE,
+    TONEKIND_COUNT,
+} ToneKinds;
+
 int  Audio_Init(Audio *audio);
-void Audio_PlaySound(Audio *audio, Loader *loader, SoundKind kind);
+void Audio_PlaySound(Audio *audio, u32 kind);
+void Audio_ReadySounds(Audio *audio, Loader *loader);
+void Audio_PlayTone(Audio *audio, u32 kind, double freq);

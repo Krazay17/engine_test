@@ -15,8 +15,14 @@
 #include "sol/module/user.h"
 #include "sol/module/world.h"
 
+static uint64_t g_qpc_freq    = 0;
+static uint64_t g_start_ticks = 0;
+
 int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate)
 {
+    g_qpc_freq    = Platform_ClockFreq();
+    g_start_ticks = Platform_ClockNow();
+
     core->platform = calloc(1, sizeof(Platform));
     core->loader   = calloc(1, sizeof(Loader));
     core->gfx      = calloc(1, sizeof(Gfx));
@@ -29,6 +35,10 @@ int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double ste
     if (result != 0)
         printf("Platform Init Fail %d\n", result);
 
+    result = Loader_Init(core->loader);
+    if (result != 0)
+        printf("Loader Init Fail %d\n", result);
+
     result = Audio_Init(core->audio);
     if (result != 0)
         printf("Audio Init Fail %d\n", result);
@@ -37,19 +47,15 @@ int Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double ste
     if (result != 0)
         printf("Gfx Init Fail %d\n", result);
 
-    result = Loader_Init(core->loader);
-    if (result != 0)
-        printf("Loader Init Fail %d\n", result);
-
     result = User_Init(core->user);
     if (result != 0)
         printf("User Init Fail %d\n", result);
 
-    core->last_ticks = Platform_ClockNow();
+    core->last_ticks = g_start_ticks;
     core->tick_rate  = tick_rate;
+    core->dt         = tick_rate;
     core->step_rate  = step_rate;
     core->accum      = step_rate;
-    core->dt         = tick_rate;
     core->running    = true;
 
     return result;
@@ -71,7 +77,7 @@ static float Get_Dt(u64 *last_ticks)
     uint64_t delta = now - *last_ticks;
     *last_ticks    = now;
 
-    double dt = (double)delta / (double)Platform_ClockFreq();
+    double dt = (double)delta / (double)g_qpc_freq;
     if (dt > 0.25)
         dt = 0.25;
     return dt;
@@ -158,4 +164,9 @@ World *Core_World_Get(SolCore *core, u32 idx)
     if (idx + 1 > core->world_count)
         return NULL;
     return core->worlds[idx];
+}
+
+double Core_Apptime_Get(SolCore *core)
+{
+    return (double)((core->last_ticks - g_start_ticks) / (double)g_qpc_freq);
 }

@@ -34,9 +34,10 @@ typedef struct SolCore
     int    world_count;
 } SolCore;
 
-int  Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate);
-void Core_Deinit(SolCore *core);
-bool Core_Run(SolCore *core);
+int    Core_Init(SolCore *core, u32 width, u32 height, double tick_rate, double step_rate);
+void   Core_Deinit(SolCore *core);
+bool   Core_Run(SolCore *core);
+double Core_Apptime_Get(SolCore *core);
 
 World *Core_Create_World(SolCore *core);
 World *Core_World_Get(SolCore *core, u32 idx);

@@ -1,3 +1,10 @@
+/*
+ * File: loader.c
+ * Author: Josh Massarella
+ * GitHub: https://github.com/Krazay17
+ * Created: 2026-12-23
+ *
+ */
 #include "sol/module/loader.h"
 #include "sol/module/platform.h"
 
@@ -17,7 +24,7 @@ int Loader_Init(Loader *loader)
 
     Loader_LoadModels(loader);
     Loader_LoadImages(loader);
-    Loader_LoadAudios(loader);
+    Loader_LoadSounds(loader);
 
     return 0;
 }
@@ -38,12 +45,14 @@ void Loader_LoadModels(Loader *loader)
 void Loader_LoadImages(Loader *loader)
 {
 }
-void Loader_LoadAudios(Loader *loader)
+
+void Loader_LoadSounds(Loader *loader)
 {
-    loader->loaded_sounds = calloc(SOUNDKIND_COUNT, sizeof(Sound));
-
     SolRes res = Platform_Load_Res("music1.wav", 0);
-
     if (res.data)
+    {
+        // loader->loaded_sounds[SOUNDKIND_MUSIC1]
         Sound_Parse(&loader->loaded_sounds[SOUNDKIND_MUSIC1], res.data, res.size);
+        Platform_Free_Res(&res);
+    }
 }

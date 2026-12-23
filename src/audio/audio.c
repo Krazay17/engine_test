@@ -1,40 +1,44 @@
+/*
+ * File: audio.c
+ * Author: Josh Massarella
+ * GitHub: https://github.com/Krazay17
+ * Created: 2026-12-23
+ *
+ */
 #include "sol/module/audio.h"
-#define MA_IMPLEMENTATION
+
+#define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio.h"
 
 #include "sol/module/loader.h"
 #include "sol/res/sound.h"
 
+#include "sol/module/platform.h"
+
+typedef struct SoundSlot
+{
+    ma_audio_buffer buffer;
+    ma_sound        sound;
+} SoundSlot;
+
+typedef struct ToneSlot
+{
+    ma_waveform wave;
+    ma_sound    sound;
+} ToneSlot;
+
 typedef struct
 {
     ma_engine engine;
-    ma_device device;
-    ma_sound *sounds;
+    SoundSlot slots[SOUNDKIND_COUNT];
+    ToneSlot  tones[TONEKIND_COUNT];
 } Ctx;
-
-static void data_callback(ma_device *pDevice, void *pOutput, const void *pInput, ma_uint32 frameCount)
-{
-}
 
 int Audio_Init(Audio *audio)
 {
     Ctx *ctx = calloc(1, sizeof(Ctx));
 
-    ma_device_config config  = ma_device_config_init(ma_device_type_playback);
-    config.playback.format   = ma_format_f32; // Set to ma_format_unknown to use the device's native format.
-    config.playback.channels = 2;             // Set to 0 to use the device's native channel count.
-    config.sampleRate        = 48000;         // Set to 0 to use the device's native sample rate.
-    config.dataCallback      = data_callback; // This function will be called when miniaudio needs more data.
-
-    if (ma_device_init(NULL, &config, &ctx->device) != MA_SUCCESS)
-    {
-        return 1; // Failed to initialize the device.
-    }
-
-    ma_device_start(&ctx->device); // The device is sleeping by default so you'll need to start it manually.
-
     ma_result result;
-
     result = ma_engine_init(NULL, &ctx->engine);
     if (result != MA_SUCCESS)
     {
@@ -46,14 +50,45 @@ int Audio_Init(Audio *audio)
     return 0;
 }
 
-void Audio_ReadySounds()
-{
-    
-}
-
-void Audio_PlaySound(Audio *audio, Loader *loader, SoundKind kind)
+void Audio_ReadySounds(Audio *audio, Loader *loader)
 {
     Ctx *ctx = audio->ctx;
-    // ma_sound_start();
+
+    // Build tones
+    ma_uint32 sample_rate = ma_engine_get_sample_rate(&ctx->engine);
+    ma_uint32 channels    = ma_engine_get_channels(&ctx->engine);
+
+    ma_waveform_config conf =
+        ma_waveform_config_init(ma_format_f32, channels, sample_rate, ma_waveform_type_sine, 0.2, 1000.0);
+    ma_waveform_init(&conf, &ctx->tones[TONEKIND_SINE].wave);
+    ma_sound_init_from_data_source(&ctx->engine, &ctx->tones[TONEKIND_SINE].wave, 0, 0,
+                                   &ctx->tones[TONEKIND_SINE].sound);
+
+    for (int i = 0; i < SOUNDKIND_COUNT; i++)
+    {
+        ma_audio_buffer_config conf = ma_audio_buffer_config_init(ma_format_f32, 2, loader->loaded_sounds[i].frames,
+                                                                  loader->loaded_sounds[i].pcm, NULL);
+        if (ma_audio_buffer_init(&conf, &ctx->slots[i].buffer) != MA_SUCCESS)
+            continue;
+
+        ma_sound_init_from_data_source(&ctx->engine, &ctx->slots[i].buffer, 0, 0, &ctx->slots[i].sound);
+    }
 }
 
+void Audio_PlaySound(Audio *audio, u32 kind)
+{
+    Ctx *ctx = audio->ctx;
+    
+    if (!ma_sound_is_playing(&ctx->slots[kind].sound))
+        ma_sound_start(&ctx->slots[kind].sound);
+}
+
+void Audio_PlayTone(Audio *audio, u32 kind, double freq)
+{
+    Ctx *ctx = audio->ctx;
+
+    ma_waveform_set_frequency(&ctx->tones[kind].wave, freq);
+
+    if (!ma_sound_is_playing(&ctx->tones[kind].sound))
+        ma_sound_start(&ctx->tones[kind].sound);
+}
