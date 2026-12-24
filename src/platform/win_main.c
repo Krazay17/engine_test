@@ -299,7 +299,7 @@ void Platform_Free_Res(SolRes *res)
 {
     if (res->flags & SOLRESFLAG_HEAP)
     {
-        free(res->data);
+        free((void*)res->data);
     }
     res->data  = NULL;
     res->size  = 0;

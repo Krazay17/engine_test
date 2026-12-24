@@ -1,8 +1,8 @@
-CC = gcc
+CC ?= gcc
 AR = ar
 DIR := build
-CFLAGS := -std=c17 -Wall -g -O0 -MMD -MP -Isrc -Iinclude 
-SRCS := core.c user.c world.c components.c render.c wgpu.c body.c xform.c debug.c cmd.c view.c loader.c model.c image.c sound.c audio.c cJSON.c
+CFLAGS := -std=c17 -Wall -g -O3  -Isrc -Iinclude -ftime-report
+SRCS := core.c user.c world.c components.c render.c wgpu.c body.c xform.c debug.c cmd.c view.c loader.c model.c image.c sound.c miniaudio_impl.c audio.c cJSON.c
 GAME := game/game.c
 
 # when looking for a .c file, try using these paths if not found immediately
@@ -10,10 +10,19 @@ vpath %.c src/core src/platform src/user src/world src/world/systems src/gfx src
 
 # find platform with shell command, add platform dependencies to vars
 UNAME_S := $(shell uname -s)
-ifeq ($(UNAME_S), Windows_NT)
-    CFLAGS += -Ideps/wgpu-gnu/include -Ideps/miniaudio -Ideps/cJSON
+ifeq ($(OS), Windows_NT)
+    CFLAGS += -Ideps/miniaudio -Ideps/cJSON
     SRCS += win_main.c
-    LDFLAGS := deps/wgpu-gnu/lib/libwgpu_native.a -lws2_32 -lntdll -lmincore -lm
+	ifeq ($(CC), cl)
+		CFLAGS += -Ideps/wgpu-msvc/include
+    	LDFLAGS := deps/wgpu-msvc/lib/wgpu_native.lib -lws2_32 -lntdll -lmincore
+	else ifeq ($(CC), clang)
+		CFLAGS += -Ideps/wgpu-msvc/include
+    	LDFLAGS := deps/wgpu-msvc/lib/wgpu_native.lib -lws2_32 -lntdll -lmincore
+	else
+		CFLAGS += -Ideps/wgpu-gnu/include
+    	LDFLAGS := deps/wgpu-gnu/lib/libwgpu_native.a -lws2_32 -lntdll -lmincore -lm
+	endif 
 	EXT := .exe
 	RES := assets/res.rc
 	EXTRA_OBJ := $(DIR)/res.o

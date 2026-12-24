@@ -35,6 +35,7 @@ int main()
         // ScDebug *debug = Add_ScDebug(game, id);
         // debug->Print = PRINT_POS;
     }
+
     for (int i = 0; i < 10; i++)
     {
         vec3 dims = (vec3){50.0f, 50.0f};
@@ -60,11 +61,11 @@ int main()
     }
 
     Audio_ReadySounds(core.audio, core.loader);
-    // Audio_PlaySound(core.audio, SOUNDKIND_MUSIC1);
+    Audio_PlaySound(core.audio, SOUNDKIND_MUSIC1);
 
     while (Core_Run(&core))
     {
-        printf("%f\n", Core_Apptime_Get(&core));
+        // printf("%f\n", Core_Apptime_Get(&core));
         // Audio_PlayTone(core.audio, TONEKIND_SINE, sin(core.last_ticks) * 1000.0);
     }
 

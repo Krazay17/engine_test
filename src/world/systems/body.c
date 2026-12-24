@@ -18,8 +18,8 @@ static void Pawn_Move(vec3 *vel, vec3 wishdir, float accel, float speed, float d
     if (speednow > 0.0f)
     {
         vec3 final_lat = final;
-        final_lat.y = 0;
-        float speed2d = vec3len(final_lat);
+        final_lat.y    = 0;
+        float speed2d  = vec3len(final_lat);
         if (speed2d > 1e-8f)
         {
             vec3        target = vec3sca(wishdir, speed2d);
@@ -59,18 +59,18 @@ void Update_Body(World *world, double dt)
 
                 body->vel.y += (float)(98.1 * dt * 5.0);
                 vec3 friction = vec3sca(body->vel, 0.9f);
-                body->vel.x = friction.x;
-                xform->pos = vec3add(xform->pos, vec3sca(body->vel, dt));
+                body->vel.x   = friction.x;
+                xform->pos    = vec3add(xform->pos, vec3sca(body->vel, dt));
                 switch (body->kind)
                 {
-                case BODY_RECT:
+                case BODY_RECT: {
                     float bottom = xform->pos.y + body->dims.y;
                     if (bottom >= 600)
                     {
                         xform->pos.y = 600 - body->dims.y;
                         body->vel.y  = 0;
                     }
-                default:
+                }
                 }
             }
         }
@@ -86,14 +86,14 @@ void Update_Body(World *world, double dt)
                 xform->pos = vec3add(xform->pos, vec3sca(body->vel, dt));
                 switch (body->kind)
                 {
-                case BODY_RECT:
+                case BODY_RECT: {
                     float bottom = xform->pos.y + body->dims.y;
                     if (bottom <= 0)
                     {
                         xform->pos.y = -body->dims.y;
                         body->vel.y  = 0;
                     }
-                default:
+                }
                 }
             }
         }

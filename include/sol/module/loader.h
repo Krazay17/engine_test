@@ -22,6 +22,7 @@ typedef struct Loader
 } Loader;
 
 int  Loader_Init(Loader *loader);
+void  Loader_Deinit(Loader *loader);
 void Loader_Update(Loader *loader);
 void Loader_LoadModels(Loader *loader);
 void Loader_LoadImages(Loader *loader);

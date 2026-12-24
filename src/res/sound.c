@@ -13,7 +13,7 @@ void Sound_Parse(Sound *sound, const void *data, const size_t size)
     if (!sound || !data || (size == 0))
         return;
 
-    ma_decoder_config decoder_config = ma_decoder_config_init(ma_format_f32, 0, 0);
+    ma_decoder_config decoder_config = ma_decoder_config_init(ma_format_f32, 2, 48000);
     ma_decoder        decoder;
     if (ma_decoder_init_memory(data, size, &decoder_config, &decoder) != MA_SUCCESS)
         return;

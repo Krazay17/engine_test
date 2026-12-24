@@ -29,6 +29,20 @@ int Loader_Init(Loader *loader)
     return 0;
 }
 
+void Loader_Deinit(Loader *loader)
+{
+    if (loader->loaded_models)
+        free(loader->loaded_models);
+    if (loader->loaded_images)
+        free(loader->loaded_images);
+    if (loader->loaded_sounds)
+        free(loader->loaded_sounds);
+
+    loader->model_count = 0;
+    loader->image_count = 0;
+    loader->sound_count = 0;
+}
+
 void Loader_Update(Loader *loader)
 {
 }

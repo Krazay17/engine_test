@@ -140,6 +140,16 @@ void Core_Deinit(SolCore *core)
         Gfx_Deinit(core->gfx);
         free(core->gfx);
     }
+    if (core->audio)
+    {
+        Audio_Deinit(core->audio);
+        free(core->audio);
+    }
+    if (core->loader)
+    {
+        Loader_Deinit(core->loader);
+        free(core->loader);
+    }
     if (core->platform)
     {
         Platform_Deinit(core->platform);
