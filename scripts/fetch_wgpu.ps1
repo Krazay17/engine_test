@@ -5,6 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force -Path "deps\_dl" | Out-Null
+New-Item -ItemType Directory -Force -Path "deps\wgpu-gnu" | Out-Null
 
 # Example: fetch MSVC or GNU archive depending on your workflow
 $zip = "deps\_dl\wgpu-windows-x86_64-gnu-release.zip"
