@@ -1,1 +1,4 @@
 build
+deps/wgpu-gnu/
+deps/wgpu-msvc/
+deps/wgpu-linux/

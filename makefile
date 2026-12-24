@@ -1,7 +1,14 @@
+#
+#File: makefile
+#Author: Josh Massarella
+#GitHub: https://github.com/Krazay17
+#Created: 2026-12-24
+#
+#
 CC ?= gcc
 AR = ar
 DIR := build
-CFLAGS := -std=c17 -Wall -g -O3  -Isrc -Iinclude -ftime-report
+CFLAGS := -std=c17 -Wall -g -O3  -Isrc -Iinclude
 SRCS := core.c user.c world.c components.c render.c wgpu.c body.c xform.c debug.c cmd.c view.c loader.c model.c image.c sound.c miniaudio_impl.c audio.c cJSON.c
 GAME := game/game.c
 
@@ -41,11 +48,21 @@ OBJS := $(addprefix $(DIR)/,$(SRCS:.c=.o))
 DEPS := $(OBJS:.o=.d) $(DIR)/game.d
 
 # don't look for file changes in these build steps
-.PHONY: all clean
+.PHONY: all clean fetch-deps
+
+WGPU_VERSION := v29.0.1.1
+WGPU_BASE_URL := https://github.com/gfx-rs/wgpu-native/releases/download/$(WGPU_VERSION)
 
 all: lib game
 lib: $(DIR)/lib.a
 game: $(DIR)/bin/game$(EXT)
+
+fetch-deps:
+ifeq ($(OS),Windows_NT)
+	powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fetch_wgpu.ps1 -Version "$(WGPU_VERSION)" -BaseUrl "$(WGPU_BASE_URL)"
+else
+	./scripts/fetch_wgpu.sh "$(WGPU_VERSION)" "$(WGPU_BASE_URL)"
+endif
 
 # | $(DIR) = order-only prerequisite: only create the folder if missing,
 # don't rebuild every .o just because the directory timestamp changed
